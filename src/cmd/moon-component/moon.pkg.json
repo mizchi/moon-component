@@ -1,6 +1,7 @@
 {
   "is-main": true,
   "import": [
+    { "path": "moonbitlang/core/env", "alias": "env" },
     { "path": "moonbitlang/core/json" },
     { "path": "mizchi/x/fs", "alias": "fs" },
     { "path": "mizchi/x/sys", "alias": "sys" },

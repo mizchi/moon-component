@@ -37,6 +37,67 @@ test "generator_opts_default" {
 }
 
 ///|
+/// Regression test: Unit-returning inline Wasm stores must not leave an extra
+/// i32 value on the stack. Newer moonc adds the Unit sentinel in its wrapper.
+test "generated cabi stores have no wasm result" {
+  let world : @resolve.World = {
+    name: "test-world",
+    imports: {},
+    exports: {},
+    pkg: Some(0),
+  }
+  let pkg_name : @resolve.PackageName = {
+    ns: "test",
+    name: "component",
+    version: None,
+  }
+  let pkg : @resolve.Package = {
+    name: pkg_name,
+    interfaces: {},
+    worlds: { "test-world": 0 },
+  }
+  let resolve : @resolve.Resolve = {
+    worlds: [world],
+    interfaces: [],
+    types: [],
+    packages: [pkg],
+  }
+  let gen = Generator::new(resolve, 0, GeneratorOpts::default())
+  gen.generate_cabi()
+  let cabi = gen.output[0].content
+  inspect(
+    cabi.contains(
+      "#|(func (param i32 i32) (i32.store8 (local.get 0) (local.get 1)))",
+    ),
+    content="true",
+  )
+  inspect(
+    cabi.contains(
+      "#|(func (param i32 i32) (i32.store (local.get 0) (local.get 1)))",
+    ),
+    content="true",
+  )
+  inspect(
+    cabi.contains(
+      "#|(func (param i32 i64) (i64.store (local.get 0) (local.get 1)))",
+    ),
+    content="true",
+  )
+  inspect(
+    cabi.contains("(i32.store8 (local.get 0) (local.get 1)) (i32.const 0)"),
+    content="false",
+  )
+  inspect(
+    cabi.contains("(i32.store (local.get 0) (local.get 1)) (i32.const 0)"),
+    content="false",
+  )
+  inspect(
+    cabi.contains("(i64.store (local.get 0) (local.get 1)) (i32.const 0)"),
+    content="false",
+  )
+}
+
+///|
 /// Test detect_dependencies with external imports
 test "detect_dependencies" {
   // Create a resolve with two packages
@@ -85,7 +146,7 @@ test "detect_dependencies" {
   inspect(deps.length(), content="1")
   inspect(deps[0].ns, content="wasi")
   inspect(deps[0].name, content="http")
-  inspect(deps[0].version, content="Some(\"0.2.0\")")
+  inspect(deps[0].version, content="Some(0.2.0)")
 }
 
 ///|

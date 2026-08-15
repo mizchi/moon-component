@@ -4,10 +4,10 @@ test "package_name_parse" {
   let pkg = @resolve.PackageName::parse("wasi:http@0.2.0")
   inspect(
     pkg,
-    content="Some({ns: \"wasi\", name: \"http\", version: Some(\"0.2.0\")})",
+    content="Some({ns: wasi, name: http, version: Some(0.2.0)})",
   )
   let pkg2 = @resolve.PackageName::parse("wasi:cli")
-  inspect(pkg2, content="Some({ns: \"wasi\", name: \"cli\", version: None})")
+  inspect(pkg2, content="Some({ns: wasi, name: cli, version: None})")
   let pkg3 = @resolve.PackageName::parse("invalid")
   inspect(pkg3, content="None")
 }

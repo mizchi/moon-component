@@ -1,7 +1,7 @@
 ///|
 /// CLI entry point for moon-component
 async fn main {
-  let args = @sys.get_cli_args()
+  let args = @env.args()
   if args.length() >= 2 && args[1] == "plug" {
     cmd_plug(args)
     return
