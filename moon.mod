@@ -1,6 +1,6 @@
 name = "mizchi/moon_component"
 
-version = "0.5.6"
+version = "0.5.7"
 
 import {
   "moonbitlang/x@0.5.9",
