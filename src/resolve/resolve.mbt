@@ -2,6 +2,7 @@
 
 ///|
 /// Type reference
+#derive(Show, Eq, ToJson)
 pub(all) enum Type {
   Bool
   U8
@@ -16,13 +17,13 @@ pub(all) enum Type {
   F64
   Char
   String_
-  Id(Int)
-} derive(Show, Eq, ToJson)
+  Id(Int32)
+}
 
 // Custom FromJson for Type to handle lowercase strings like "u32"
 
 ///|
-pub impl @json.FromJson for Type with from_json(json, path) {
+pub impl @json.FromJson for Type with fn from_json(json, path) {
   match json {
     String(s) =>
       match s {
@@ -55,24 +56,26 @@ pub impl @json.FromJson for Type with from_json(json, path) {
 
 ///|
 /// Function result
+#derive(Show, Eq, FromJson, ToJson)
 pub(all) enum FunctionResult {
   Named(Array[(String, Type)])
   Anon(Type)
-} derive(Show, Eq, FromJson, ToJson)
+}
 
 ///|
 /// Function kind
+#derive(Show, Eq, ToJson)
 pub(all) enum FunctionKind {
   Freestanding
-  Constructor(Int) // type_id of the resource
-  Method(Int) // type_id of the resource
-  Static(Int) // type_id of the resource
-} derive(Show, Eq, ToJson)
+  Constructor(Int32) // type_id of the resource
+  Method(Int32) // type_id of the resource
+  Static(Int32) // type_id of the resource
+}
 
 // Custom FromJson for FunctionKind to handle lowercase strings and objects
 
 ///|
-pub impl @json.FromJson for FunctionKind with from_json(json, path) {
+pub impl @json.FromJson for FunctionKind with fn from_json(json, path) {
   match json {
     String(s) =>
       match s {
@@ -106,17 +109,18 @@ pub impl @json.FromJson for FunctionKind with from_json(json, path) {
 
 ///|
 /// Function definition
+#derive(Show, Eq, ToJson)
 pub(all) struct Function {
   name : String
   kind : FunctionKind
   params : Array[(String, Type)]
   result : Type?
-} derive(Show, Eq, ToJson)
+}
 
 // Custom FromJson for Function to handle params format
 
 ///|
-pub impl @json.FromJson for Function with from_json(json, path) {
+pub impl @json.FromJson for Function with fn from_json(json, path) {
   guard json is Object(obj) else {
     raise @json.JsonDecodeError((path, "Function: expected object"))
   }
@@ -162,21 +166,22 @@ pub impl @json.FromJson for Function with from_json(json, path) {
     Some(Null) | None => None
     Some(r) => Some(@json.from_json(r, path=path.add_key("result")))
   }
-  { name, kind, params, result }
+  { name, kind, params, result, }
 }
 
 ///|
 /// World item
+#derive(Show, Eq, ToJson)
 pub(all) enum WorldItem {
   Interface(InterfaceRef)
   Function(Function)
-  Type(Int)
-} derive(Show, Eq, ToJson)
+  Type(Int32)
+}
 
 // Custom FromJson for WorldItem to handle lowercase keys
 
 ///|
-pub impl @json.FromJson for WorldItem with from_json(json, path) {
+pub impl @json.FromJson for WorldItem with fn from_json(json, path) {
   guard json is Object(obj) else {
     raise @json.JsonDecodeError((path, "WorldItem: expected object"))
   }
@@ -227,23 +232,25 @@ pub impl @json.FromJson for WorldItem with from_json(json, path) {
 }
 
 ///|
+#derive(Show, Eq, FromJson, ToJson)
 pub(all) struct InterfaceRef {
-  id : Int
-} derive(Show, Eq, FromJson, ToJson)
+  id : Int32
+}
 
 ///|
 /// Interface definition
+#derive(Show, Eq, ToJson)
 pub(all) struct Interface {
   name : String?
   functions : Map[String, Function]
-  types : Map[String, Int]
-  pkg : Int?
-} derive(Show, Eq, ToJson)
+  types : Map[String, Int32]
+  pkg : Int32?
+}
 
 // Custom FromJson for Interface to handle package field name
 
 ///|
-pub impl @json.FromJson for Interface with from_json(json, path) {
+pub impl @json.FromJson for Interface with fn from_json(json, path) {
   guard json is Object(obj) else {
     raise @json.JsonDecodeError((path, "Interface: expected object"))
   }
@@ -256,12 +263,12 @@ pub impl @json.FromJson for Interface with from_json(json, path) {
     Some(f) => @json.from_json(f, path=path.add_key("functions"))
     None => {}
   }
-  let types : Map[String, Int] = match obj.get("types") {
+  let types : Map[String, Int32] = match obj.get("types") {
     Some(t) => @json.from_json(t, path=path.add_key("types"))
     None => {}
   }
   // Handle both "pkg" and "package" field names
-  let pkg : Int? = match obj.get("package") {
+  let pkg : Int32? = match obj.get("package") {
     Some(Number(n, ..)) => Some(n.to_int())
     Some(Null) | None =>
       match obj.get("pkg") {
@@ -270,22 +277,23 @@ pub impl @json.FromJson for Interface with from_json(json, path) {
       }
     _ => None
   }
-  { name, functions, types, pkg }
+  { name, functions, types, pkg, }
 }
 
 ///|
 /// World definition
+#derive(Show, Eq, ToJson)
 pub(all) struct World {
   name : String
   imports : Map[String, WorldItem]
   exports : Map[String, WorldItem]
-  pkg : Int?
-} derive(Show, Eq, ToJson)
+  pkg : Int32?
+}
 
 // Custom FromJson for World to handle package field name
 
 ///|
-pub impl @json.FromJson for World with from_json(json, path) {
+pub impl @json.FromJson for World with fn from_json(json, path) {
   guard json is Object(obj) else {
     raise @json.JsonDecodeError((path, "World: expected object"))
   }
@@ -302,7 +310,7 @@ pub impl @json.FromJson for World with from_json(json, path) {
     None => {}
   }
   // Handle both "pkg" and "package" field names
-  let pkg : Int? = match obj.get("package") {
+  let pkg : Int32? = match obj.get("package") {
     Some(Number(n, ..)) => Some(n.to_int())
     Some(Null) | None =>
       match obj.get("pkg") {
@@ -311,21 +319,22 @@ pub impl @json.FromJson for World with from_json(json, path) {
       }
     _ => None
   }
-  { name, imports, exports, pkg }
+  { name, imports, exports, pkg, }
 }
 
 ///|
 /// Package name
+#derive(Show, Eq, ToJson)
 pub(all) struct PackageName {
   ns : String // namespace field renamed
   name : String
   version : String?
-} derive(Show, Eq, ToJson)
+}
 
 // Custom FromJson for PackageName to handle "my:calc" format
 
 ///|
-pub impl @json.FromJson for PackageName with from_json(json, path) {
+pub impl @json.FromJson for PackageName with fn from_json(json, path) {
   match json {
     String(s) => {
       // Parse "namespace:name" or "namespace:name@version"
@@ -346,9 +355,9 @@ pub impl @json.FromJson for PackageName with from_json(json, path) {
         } else {
           None
         }
-        { ns, name, version }
+        { ns, name, version, }
       } else {
-        { ns: "", name: s, version: None }
+        { ns: "", name: s, version: None, }
       }
     }
     Object(obj) => {
@@ -364,7 +373,7 @@ pub impl @json.FromJson for PackageName with from_json(json, path) {
         Some(String(s)) => Some(s)
         _ => None
       }
-      { ns, name, version }
+      { ns, name, version, }
     }
     _ => {
       let msg = "PackageName: expected string or object"
@@ -391,7 +400,7 @@ pub fn PackageName::parse(s : String) -> PackageName? {
     .map(fn(sv) { sv.to_string() })
     .collect()
   if colon_parts.length() >= 2 {
-    Some({ ns: colon_parts[0], name: colon_parts[1], version })
+    Some({ ns: colon_parts[0], name: colon_parts[1], version, })
   } else {
     None
   }
@@ -415,22 +424,24 @@ pub fn PackageName::to_string(self : PackageName) -> String {
 
 ///|
 /// Package definition
+#derive(Show, Eq, FromJson, ToJson)
 pub(all) struct Package {
   name : PackageName
-  interfaces : Map[String, Int]
-  worlds : Map[String, Int]
-} derive(Show, Eq, FromJson, ToJson)
+  interfaces : Map[String, Int32]
+  worlds : Map[String, Int32]
+}
 
 ///|
 /// Type definition owner
+#derive(Show, Eq, ToJson)
 pub(all) enum TypeOwner {
-  Interface(Int)
-  World(Int)
+  Interface(Int32)
+  World(Int32)
   None
-} derive(Show, Eq, ToJson)
+}
 
 ///|
-pub impl @json.FromJson for TypeOwner with from_json(json, _path) {
+pub impl @json.FromJson for TypeOwner with fn from_json(json, _path) {
   match json {
     Null => None
     Object(obj) => {
@@ -446,13 +457,14 @@ pub impl @json.FromJson for TypeOwner with from_json(json, _path) {
 
 ///|
 /// Record field
+#derive(Show, Eq, ToJson)
 pub(all) struct RecordField {
   name : String
   field_type : Type
-} derive(Show, Eq, ToJson)
+}
 
 ///|
-pub impl @json.FromJson for RecordField with from_json(json, path) {
+pub impl @json.FromJson for RecordField with fn from_json(json, path) {
   guard json is Object(obj) else {
     raise @json.JsonDecodeError((path, "RecordField: expected object"))
   }
@@ -464,18 +476,19 @@ pub impl @json.FromJson for RecordField with from_json(json, path) {
     Some(t) => @json.from_json(t, path=path.add_key("type"))
     _ => raise @json.JsonDecodeError((path, "RecordField: missing type"))
   }
-  { name, field_type }
+  { name, field_type, }
 }
 
 ///|
 /// Variant case
+#derive(Show, Eq, ToJson)
 pub(all) struct VariantCase {
   name : String
   case_type : Type?
-} derive(Show, Eq, ToJson)
+}
 
 ///|
-pub impl @json.FromJson for VariantCase with from_json(json, path) {
+pub impl @json.FromJson for VariantCase with fn from_json(json, path) {
   guard json is Object(obj) else {
     raise @json.JsonDecodeError((path, "VariantCase: expected object"))
   }
@@ -487,18 +500,19 @@ pub impl @json.FromJson for VariantCase with from_json(json, path) {
     Some(Null) | None => None
     Some(t) => Some(@json.from_json(t, path=path.add_key("type")))
   }
-  { name, case_type }
+  { name, case_type, }
 }
 
 ///|
 /// Handle kind for resource references
+#derive(Show, Eq, ToJson)
 pub(all) enum HandleKind {
-  Own(Int) // type_id of the resource
-  Borrow(Int) // type_id of the resource
-} derive(Show, Eq, ToJson)
+  Own(Int32) // type_id of the resource
+  Borrow(Int32) // type_id of the resource
+}
 
 ///|
-pub impl @json.FromJson for HandleKind with from_json(json, path) {
+pub impl @json.FromJson for HandleKind with fn from_json(json, path) {
   guard json is Object(obj) else {
     raise @json.JsonDecodeError((path, "HandleKind: expected object"))
   }
@@ -515,6 +529,7 @@ pub impl @json.FromJson for HandleKind with from_json(json, path) {
 
 ///|
 /// Type kind
+#derive(Show, Eq, ToJson)
 pub(all) enum TypeKind {
   Record(Array[RecordField])
   Variant(Array[VariantCase])
@@ -527,10 +542,10 @@ pub(all) enum TypeKind {
   Alias(Type)
   Resource // opaque resource type
   Handle(HandleKind) // own<T> or borrow<T>
-} derive(Show, Eq, ToJson)
+}
 
 ///|
-pub impl @json.FromJson for TypeKind with from_json(json, path) {
+pub impl @json.FromJson for TypeKind with fn from_json(json, path) {
   // Handle string kinds (like "resource")
   match json {
     String(s) =>
@@ -679,14 +694,15 @@ pub impl @json.FromJson for TypeKind with from_json(json, path) {
 
 ///|
 /// Type definition
+#derive(Show, Eq, ToJson)
 pub(all) struct TypeDef {
   name : String?
   kind : TypeKind
   owner : TypeOwner
-} derive(Show, Eq, ToJson)
+}
 
 ///|
-pub impl @json.FromJson for TypeDef with from_json(json, path) {
+pub impl @json.FromJson for TypeDef with fn from_json(json, path) {
   guard json is Object(obj) else {
     raise @json.JsonDecodeError((path, "TypeDef: expected object"))
   }
@@ -702,21 +718,23 @@ pub impl @json.FromJson for TypeDef with from_json(json, path) {
     Some(o) => @json.from_json(o, path=path.add_key("owner"))
     _ => TypeOwner::None
   }
-  { name, kind, owner }
+  { name, kind, owner, }
 }
 
 ///|
 /// Full resolve structure
+#derive(Show, Eq, FromJson, ToJson)
 pub(all) struct Resolve {
   worlds : Array[World]
   interfaces : Array[Interface]
   types : Array[TypeDef]
   packages : Array[Package]
-} derive(Show, Eq, FromJson, ToJson)
+}
 
 ///|
 /// Input from resolve-json tool
+#derive(Show, Eq, FromJson, ToJson)
 pub(all) struct ResolveInput {
   resolve : Resolve
-  world_id : Int
-} derive(Show, Eq, FromJson, ToJson)
+  world_id : Int32
+}

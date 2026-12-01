@@ -2,13 +2,14 @@
 
 ///|
 /// WKG Registry configuration
+#derive(Show)
 pub struct WkgRegistry {
   base_url : String
-} derive(Show)
+}
 
 ///|
 pub fn WkgRegistry::default() -> WkgRegistry {
-  { base_url: "https://wa.dev" }
+  { base_url: "https://wa.dev", }
 }
 
 ///|

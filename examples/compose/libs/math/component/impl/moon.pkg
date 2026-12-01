@@ -1,0 +1,27 @@
+import {
+  "example/math-component/gen/cabi",
+}
+
+options(
+  "is-main": true,
+  link: {
+    "wasm": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportAdd:example:math/operations#add",
+        "wasmExportFactorial:example:math/operations#factorial",
+        "wasmExportMultiply:example:math/operations#multiply",
+      ],
+      "export-memory-name": "memory",
+    },
+    "wasm-gc": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportAdd:example:math/operations#add",
+        "wasmExportFactorial:example:math/operations#factorial",
+        "wasmExportMultiply:example:math/operations#multiply",
+      ],
+      "export-memory-name": "memory",
+    },
+  },
+)

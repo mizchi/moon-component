@@ -55,7 +55,7 @@ Options:
 - `--wkg` - Generate wkg.toml for wa.dev deployment
 - `--wite` - Generate wite.config.jsonc for wite pipeline
 - `--world <name>` - World to generate bindings for
-- `--pkg-format <fmt>` - Package format: `json` (moon.pkg.json) or `dsl` (moon.pkg)
+- `--pkg-format <fmt>` - Package format: `dsl` (default) or legacy `json`
 - `--js-string-builtins` - Enable JS String Builtins (wasm-gc only)
 
 ### `moon-component componentize <wasm-path>`
@@ -119,15 +119,15 @@ moon-component targets component.wasm wit/ --world my-world
 
 ```
 component/
-├── moon.mod.json
+├── moon.mod
 ├── wit/
 │   └── world.wit          # WIT definition
 ├── gen/                   # Generated code (regenerated)
 │   └── cabi/
-│       ├── moon.pkg.json
+│       ├── moon.pkg
 │       └── cabi.mbt       # Canonical ABI helpers
 └── impl/                  # Implementation (preserved)
-    ├── moon.pkg.json      # is-main: true
+    ├── moon.pkg           # foreign Wasm library
     ├── bindings.mbt       # Generated FFI glue (regenerated)
     └── impl.mbt           # User implementation (stub, preserved)
 ```
@@ -135,7 +135,7 @@ component/
 - `gen/` - Regenerated on each `generate` call
 - `impl/bindings.mbt` - Regenerated (FFI glue)
 - `impl/impl.mbt` - Preserved (user implementation stub)
-- `impl/moon.pkg.json` - Preserved (user can add imports)
+- `impl/moon.pkg` - Preserved (user can add imports)
 
 ## Supported WIT Types
 

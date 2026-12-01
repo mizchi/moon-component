@@ -1,0 +1,37 @@
+import {
+  "resource-test/gen/cabi",
+  "resource-test/gen/interface/local/resource-test/blob-store" @exports,
+  "resource-test/stub/local/resource-test/blob-store" @stub0,
+}
+
+options(
+  "is-main": true,
+  link: {
+    "wasm": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportBlobNew:local:resource-test/blob-store#[constructor]blob",
+        "wasmExportBlobSize:local:resource-test/blob-store#[method]blob.size",
+        "wasmExportBlobRead:local:resource-test/blob-store#[method]blob.read",
+        "wasmExportBlobWrite:local:resource-test/blob-store#[method]blob.write",
+        "wasmExportCreateBlob:local:resource-test/blob-store#create-blob",
+        "wasmExportGetBlobSize:local:resource-test/blob-store#get-blob-size",
+        "wasmExportConsumeBlob:local:resource-test/blob-store#consume-blob",
+      ],
+      "export-memory-name": "memory",
+    },
+    "wasm-gc": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportBlobNew:local:resource-test/blob-store#[constructor]blob",
+        "wasmExportBlobSize:local:resource-test/blob-store#[method]blob.size",
+        "wasmExportBlobRead:local:resource-test/blob-store#[method]blob.read",
+        "wasmExportBlobWrite:local:resource-test/blob-store#[method]blob.write",
+        "wasmExportCreateBlob:local:resource-test/blob-store#create-blob",
+        "wasmExportGetBlobSize:local:resource-test/blob-store#get-blob-size",
+        "wasmExportConsumeBlob:local:resource-test/blob-store#consume-blob",
+      ],
+      "export-memory-name": "memory",
+    },
+  },
+)

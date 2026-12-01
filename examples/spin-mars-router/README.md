@@ -13,7 +13,7 @@
 
 ## Why this example
 
-`mizchi/mars@0.3.2` 全体は `PlatformContext` 依存により現状 `--target wasm` で
+`mizchi/mars@0.3.13` 全体は `PlatformContext` 依存により現状 `--target wasm` で
 そのままはビルド不可ですが、`router` / `router/trie` は pure なので
 WASM component 側の app 層で直接利用できます。
 

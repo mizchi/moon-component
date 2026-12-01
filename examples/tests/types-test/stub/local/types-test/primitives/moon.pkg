@@ -1,0 +1,3 @@
+import {
+  "types-test/gen/interface/local/types-test/primitives" @exports,
+}

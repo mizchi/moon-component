@@ -1,0 +1,12 @@
+warnings = "-44"
+
+import {
+  "hello-wite/gen/cabi",
+}
+
+options(
+  link: {
+    "wasm": { "exports": [ "wasmExportGreet:local:hello-wite/greet#greet" ] },
+    "wasm-gc": { "exports": [ "wasmExportGreet:local:hello-wite/greet#greet" ] },
+  },
+)

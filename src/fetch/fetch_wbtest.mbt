@@ -14,7 +14,7 @@ test "wit_url_generation" {
 ///|
 test "wit_url_no_version" {
   let registry = @wkg.WkgRegistry::default()
-  let pkg : @resolve.PackageName = { ns: "wasi", name: "cli", version: None }
+  let pkg : @resolve.PackageName = { ns: "wasi", name: "cli", version: None, }
   let url = registry.wit_url(pkg)
   inspect(url, content="https://wa.dev/v1/wasi/cli/wit")
 }

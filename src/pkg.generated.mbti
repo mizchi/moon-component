@@ -3,6 +3,7 @@ package "mizchi/moon_component/src"
 
 import {
   "mizchi/moon_component/src/resolve",
+  "moonbitlang/core/ref",
 }
 
 // Values
@@ -10,6 +11,7 @@ import {
 // Errors
 
 // Types and methods
+#derive(Show)
 pub struct ExportInfo {
   func_name : String
   wit_name : String
@@ -17,31 +19,32 @@ pub struct ExportInfo {
   ffi_return_type : String
   returns_indirect : Bool
 }
-pub impl Show for ExportInfo
 
+#derive(Eq)
 type FlatValType
-pub impl Eq for FlatValType
 
+#derive(Show)
 pub struct GeneratedFile {
   path : String
   content : String
   is_stub : Bool
 }
-pub impl Show for GeneratedFile
 
 pub struct Generator {
   opts : GeneratorOpts
   resolve : @resolve.Resolve
-  world_id : Int
+  world_id : Int32
   output : Array[GeneratedFile]
   exports_info : Array[ExportInfo]
-  moon_mod_name : Ref[String]
+  moon_mod_name : @ref.Ref[String]
+  bindings_buf : StringBuilder
 }
 pub fn Generator::detect_dependencies(Self, @resolve.World) -> Array[@resolve.PackageName]
 pub fn Generator::detect_retptr_imports(Self) -> Array[RetptrImportInfo]
 pub fn Generator::generate(Self) -> Array[GeneratedFile]
-pub fn Generator::new(@resolve.Resolve, Int, GeneratorOpts) -> Self
+pub fn Generator::new(@resolve.Resolve, Int32, GeneratorOpts) -> Self
 
+#derive(Show)
 pub(all) struct GeneratorOpts {
   trait_exports : Bool
   out_dir : String?
@@ -54,24 +57,22 @@ pub(all) struct GeneratorOpts {
   wkg_version : String
   pkg_format : PkgFormat
   use_js_string_builtins : Bool
+  moon_mod_content : String?
 }
 pub fn GeneratorOpts::default() -> Self
-pub impl Show for GeneratorOpts
 
+#derive(Eq, Show)
 pub(all) enum PkgFormat {
   Json
   Dsl
 }
-pub impl Eq for PkgFormat
-pub impl Show for PkgFormat
 
+#derive(Show)
 pub(all) struct RetptrImportInfo {
   import_module : String
   func_name : String
 }
-pub impl Show for RetptrImportInfo
 
 // Type aliases
 
 // Traits
-

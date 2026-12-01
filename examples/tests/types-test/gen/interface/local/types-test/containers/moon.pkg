@@ -1,0 +1,26 @@
+warnings = "-44"
+
+import {
+  "types-test/gen/cabi",
+}
+
+options(
+  link: {
+    "wasm": {
+      "exports": [
+        "wasmExportCountList:local:types-test/containers#count-list",
+        "wasmExportDivide:local:types-test/containers#divide",
+        "wasmExportEchoListS64:local:types-test/containers#echo-list-s64",
+        "wasmExportSumList:local:types-test/containers#sum-list",
+      ],
+    },
+    "wasm-gc": {
+      "exports": [
+        "wasmExportCountList:local:types-test/containers#count-list",
+        "wasmExportDivide:local:types-test/containers#divide",
+        "wasmExportEchoListS64:local:types-test/containers#echo-list-s64",
+        "wasmExportSumList:local:types-test/containers#sum-list",
+      ],
+    },
+  },
+)

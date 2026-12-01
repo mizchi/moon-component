@@ -1,0 +1,23 @@
+import {
+  "demo/math/gen/cabi",
+}
+
+options(
+  "is-main": true,
+  link: {
+    "wasm": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportAdd:demo:math/math-api#add",
+      ],
+      "export-memory-name": "memory",
+    },
+    "wasm-gc": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportAdd:demo:math/math-api#add",
+      ],
+      "export-memory-name": "memory",
+    },
+  },
+)

@@ -1,5 +1,0 @@
-{
-  "import": [
-    { "path": "example/app-component/gen/cabi", "alias": "cabi" }
-  ]
-}

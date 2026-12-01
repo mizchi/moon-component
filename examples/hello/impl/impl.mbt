@@ -3,7 +3,5 @@
 
 ///|
 pub fn greet(name : String) -> String {
-  let _ = name
-  // TODO: implement
-  abort("not implemented")
+  "Hello, " + name + "!"
 }

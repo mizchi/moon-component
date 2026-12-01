@@ -1,0 +1,15 @@
+import {
+  "wasi-cli-demo/gen/interface/wasi/cli/environment" @env,
+  "wasi-cli-demo/gen/cabi" @cabi,
+}
+
+pkgtype(kind: "foreign_library")
+
+options(
+  link: {
+    "wasm": { "export-memory-name": "memory", "heap-start-address": 16 },
+    "wasm-gc": {
+      "export-memory-name": "memory",
+    },
+  },
+)

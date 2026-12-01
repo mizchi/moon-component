@@ -1,0 +1,7 @@
+import {
+  "mizchi/moon_component" @lib,
+}
+
+supported_targets = "native"
+
+pkgtype(kind: "executable")

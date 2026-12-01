@@ -1,0 +1,27 @@
+import {
+  "example/strings-component/gen/cabi",
+}
+
+options(
+  "is-main": true,
+  link: {
+    "wasm": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportRepeat:example:strings/utils#repeat",
+        "wasmExportReverse:example:strings/utils#reverse",
+        "wasmExportUppercase:example:strings/utils#uppercase",
+      ],
+      "export-memory-name": "memory",
+    },
+    "wasm-gc": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportRepeat:example:strings/utils#repeat",
+        "wasmExportReverse:example:strings/utils#reverse",
+        "wasmExportUppercase:example:strings/utils#uppercase",
+      ],
+      "export-memory-name": "memory",
+    },
+  },
+)

@@ -6,7 +6,7 @@ extern "wasm" fn mem_load8(ptr : Int) -> Int =
 
 ///| Store byte to linear memory (i32.store8)
 extern "wasm" fn mem_store8(ptr : Int, val : Int) -> Unit =
-  #|(func (param i32 i32) (result i32) (i32.store8 (local.get 0) (local.get 1)) (i32.const 0))
+  #|(func (param i32 i32) (i32.store8 (local.get 0) (local.get 1)))
 
 ///| Load i32 from linear memory (i32.load)
 extern "wasm" fn mem_load32(ptr : Int) -> Int =
@@ -14,7 +14,7 @@ extern "wasm" fn mem_load32(ptr : Int) -> Int =
 
 ///| Store i32 to linear memory (i32.store)
 extern "wasm" fn mem_store32(ptr : Int, val : Int) -> Unit =
-  #|(func (param i32 i32) (result i32) (i32.store (local.get 0) (local.get 1)) (i32.const 0))
+  #|(func (param i32 i32) (i32.store (local.get 0) (local.get 1)))
 
 ///| Load i64 from linear memory (i64.load)
 extern "wasm" fn mem_load64(ptr : Int) -> Int64 =
@@ -22,7 +22,7 @@ extern "wasm" fn mem_load64(ptr : Int) -> Int64 =
 
 ///| Store i64 to linear memory (i64.store)
 extern "wasm" fn mem_store64(ptr : Int, val : Int64) -> Unit =
-  #|(func (param i32 i64) (result i32) (i64.store (local.get 0) (local.get 1)) (i32.const 0))
+  #|(func (param i32 i64) (i64.store (local.get 0) (local.get 1)))
 
 ///| Load f32 from linear memory (f32.load)
 extern "wasm" fn mem_load_f32(ptr : Int) -> Float =
@@ -30,7 +30,7 @@ extern "wasm" fn mem_load_f32(ptr : Int) -> Float =
 
 ///| Store f32 to linear memory (f32.store)
 extern "wasm" fn mem_store_f32(ptr : Int, val : Float) -> Unit =
-  #|(func (param i32 f32) (result i32) (f32.store (local.get 0) (local.get 1)) (i32.const 0))
+  #|(func (param i32 f32) (f32.store (local.get 0) (local.get 1)))
 
 ///| Load f64 from linear memory (f64.load)
 extern "wasm" fn mem_load_f64(ptr : Int) -> Double =
@@ -38,30 +38,36 @@ extern "wasm" fn mem_load_f64(ptr : Int) -> Double =
 
 ///| Store f64 to linear memory (f64.store)
 extern "wasm" fn mem_store_f64(ptr : Int, val : Double) -> Unit =
-  #|(func (param i32 f64) (result i32) (f64.store (local.get 0) (local.get 1)) (i32.const 0))
+  #|(func (param i32 f64) (f64.store (local.get 0) (local.get 1)))
 
 ///| Get current memory size in pages (memory.size)
+#cfg(target="wasm-gc")
 extern "wasm" fn mem_size() -> Int =
   #|(func (result i32) (memory.size))
 
 ///| Grow memory by pages (memory.grow)
+#cfg(target="wasm-gc")
 extern "wasm" fn mem_grow(pages : Int) -> Int =
   #|(func (param i32) (result i32) (memory.grow (local.get 0)))
 
 ///| Heap base address (skip first 64KB for safety)
+#cfg(target="wasm-gc")
 let heap_base : Int = 65536
 
 ///| Get current heap offset
+#cfg(target="wasm-gc")
 fn get_heap_offset() -> Int {
   mem_load32(0)
 }
 
 ///| Set heap offset
+#cfg(target="wasm-gc")
 fn set_heap_offset(offset : Int) -> Unit {
   mem_store32(0, offset)
 }
 
 ///| Initialize heap if needed
+#cfg(target="wasm-gc")
 fn ensure_heap_init() -> Unit {
   if get_heap_offset() == 0 {
     set_heap_offset(heap_base)
@@ -70,6 +76,7 @@ fn ensure_heap_init() -> Unit {
 
 ///| Canonical ABI realloc function
 ///| Called by host to allocate memory for passing data
+#cfg(target="wasm-gc")
 pub fn cabi_realloc(
   _old_ptr : Int,
   _old_size : Int,
@@ -95,13 +102,67 @@ pub fn cabi_realloc(
 }
 
 ///| Reset the allocator (useful between calls)
+#cfg(target="wasm-gc")
 pub fn cabi_reset() -> Unit {
   set_heap_offset(heap_base)
 }
 
+///|
+#cfg(target="wasm")
+let cabi_buffers : Set[Int] = Set([])
+
+///|
+#cfg(target="wasm")
+extern "wasm" fn wasm_alloc(size : Int) -> Int =
+  #|(func (param i32) (result i32) (local i32)
+  #|  local.get 0 i32.const 4 i32.add call $moonbit.gc.malloc
+  #|  local.tee 1 i32.const 0 call $moonbit.init_array8
+  #|  local.get 1 i32.const 8 i32.add)
+
+///|
+#cfg(target="wasm")
+extern "wasm" fn wasm_free(ptr : Int) =
+  #|(func (param i32) local.get 0 i32.const 8 i32.sub call $moonbit.decref)
+
+///|
+#cfg(target="wasm")
+extern "wasm" fn wasm_copy(dst : Int, src : Int, len : Int) =
+  #|(func (param i32 i32 i32) local.get 0 local.get 1 local.get 2 memory.copy)
+
+///|
+/// Allocate Canonical ABI buffers from the MoonBit runtime's linear heap.
+#cfg(target="wasm")
+pub fn cabi_realloc(old_ptr : Int, old_size : Int, align : Int, new_size : Int) -> Int {
+  if new_size == 0 {
+    if old_size > 0 && old_ptr != 0 {
+      cabi_buffers.remove(old_ptr)
+      wasm_free(old_ptr)
+    }
+    return align
+  }
+  let ptr = wasm_alloc(new_size)
+  cabi_buffers.add(ptr)
+  if old_size > 0 && old_ptr != 0 {
+    wasm_copy(ptr, old_ptr, if old_size < new_size { old_size } else { new_size })
+    cabi_buffers.remove(old_ptr)
+    wasm_free(old_ptr)
+  }
+  ptr
+}
+
+///|
+/// Release all Canonical ABI buffers.
+#cfg(target="wasm")
+pub fn cabi_reset() -> Unit {
+  for ptr in cabi_buffers {
+    wasm_free(ptr)
+  }
+  cabi_buffers.clear()
+}
+
 ///| Lift a string from linear memory
 pub fn cabi_lift_string(ptr : Int, len : Int) -> String {
-  let bytes : Array[Byte] = Array::new(capacity=len)
+  let bytes : Array[Byte] = Array(capacity=len)
   for i in 0..<len {
     bytes.push(mem_load8(ptr + i).to_byte())
   }

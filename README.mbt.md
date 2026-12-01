@@ -202,15 +202,15 @@ moon-component compose composition.wac -o app.wasm
 
 ```
 component/
-├── moon.mod.json
+├── moon.mod
 ├── wit/
 │   └── world.wit          # WIT definition
 ├── gen/                   # Generated code (regenerated)
 │   └── cabi/
-│       ├── moon.pkg.json
+│       ├── moon.pkg
 │       └── cabi.mbt       # Canonical ABI helpers
 └── impl/                  # Implementation (preserved)
-    ├── moon.pkg.json      # is-main: true
+    ├── moon.pkg           # foreign Wasm library
     ├── bindings.mbt       # Generated FFI glue (regenerated)
     └── impl.mbt           # User implementation (stub, preserved)
 ```
@@ -218,7 +218,7 @@ component/
 - `gen/` - Regenerated on each `generate` call
 - `impl/bindings.mbt` - Regenerated (FFI glue)
 - `impl/impl.mbt` - Preserved (user implementation stub)
-- `impl/moon.pkg.json` - Preserved (user can add imports)
+- `impl/moon.pkg` - Preserved (user can add imports)
 
 ## Supported WIT Types
 
@@ -279,7 +279,8 @@ interface blob-store {
 // Resource type (handle)
 
 ///|
-pub(all) struct Blob(Int) derive(Show, Eq)
+#derive(Show, Eq)
+pub(all) struct Blob(Int32)
 
 // Exported functions with normalized names
 
@@ -297,7 +298,7 @@ pub fn get_blob_size(b : Blob) -> UInt
 // Handle table for resource storage
 
 ///|
-let blob_table : Ref[Array[Array[Byte]]] = { val: [] }
+let blob_table : Ref[Array[Array[Byte]]] = { val: [], }
 
 ///|
 fn allocate_blob(data : Array[Byte]) -> @exports.Blob {

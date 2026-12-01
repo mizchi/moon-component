@@ -1,5 +1,6 @@
 ///|
 /// Parse error types for both Core WASM and Component Model
+#derive(Show)
 pub(all) suberror ParseError {
   // Common errors
   UnexpectedEof // Unexpected end of file
@@ -8,7 +9,10 @@ pub(all) suberror ParseError {
   InvalidFormat(String) // Invalid format
   // Component Model specific errors
   InvalidLayer // Invalid component layer byte
-  UnsupportedSection(UInt) // Unsupported section type
+  UnsupportedSection(UInt32) // Unsupported section type
   InvalidSectionOrder // Invalid section order
   NestedError(String) // Error in nested module/component
-} derive(Show)
+}
+
+///|
+pub extend ParseError with Show::{to_string}

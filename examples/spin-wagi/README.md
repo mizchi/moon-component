@@ -19,6 +19,7 @@ MoonBit 製の `wasi:cli/run@0.2.9` component を動かす最小例です。
 ## Build
 
 ```bash
+moon-component generate wit/world.wit --wit wit --out-dir .
 moon build --target wasm --release impl
 moon-component componentize _build/wasm/release/build/impl/impl.wasm \
   --wit-dir wit -o component.wasm

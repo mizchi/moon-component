@@ -41,6 +41,22 @@ jobs:
       - name: Verify hello component WIT
         run: wasm-tools component wit /tmp/hello.component.wasm
 
+      - name: Install Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Call the hello component from Node.js
+        run: |
+          npm exec --yes --package=@bytecodealliance/jco@1.15.4 -- jco transpile /tmp/hello.component.wasm -o /tmp/moon-component-hello
+          node --input-type=module <<'JS'
+          import { greet } from '/tmp/moon-component-hello/hello.component.js'
+          for (const name of ['MoonBit', '日本語', '', 'A'.repeat(80_000)]) {
+            if (greet.greet(name) !== 'Hello, ' + name + '!') {
+              throw new Error('Component lost data in a string round trip')
+            }
+          }
+          JS
+
       # wasi-cli example (multi-package imports, retptr patching)
       # TEMPORARILY DISABLED: newer moonc more aggressively DCE's unused FFI
       # imports, producing a wasm module missing most of wasi:cli/command's

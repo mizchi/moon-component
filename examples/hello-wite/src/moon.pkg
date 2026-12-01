@@ -1,0 +1,25 @@
+import {
+  "hello-wite/gen/cabi",
+  "hello-wite/gen/interface/local/hello-wite/greet" @exports,
+  "hello-wite/stub/local/hello-wite/greet" @stub0,
+}
+
+options(
+  "is-main": true,
+  link: {
+    "wasm": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportGreet:local:hello-wite/greet#greet",
+      ],
+      "export-memory-name": "memory",
+    },
+    "wasm-gc": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportGreet:local:hello-wite/greet#greet",
+      ],
+      "export-memory-name": "memory",
+    },
+  },
+)

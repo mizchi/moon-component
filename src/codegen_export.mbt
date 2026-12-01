@@ -1,7 +1,7 @@
 /// Export generation for WIT interfaces
 
 ///|
-fn Generator::generate_interface_export(self : Generator, id : Int) -> Unit {
+fn Generator::generate_interface_export(self : Generator, id : Int32) -> Unit {
   let iface = self.resolve.interfaces[id]
   let unnamed = "unnamed"
   let iface_name = iface.name.unwrap_or(unnamed)
@@ -107,6 +107,11 @@ fn Generator::generate_ffi_export(
   let wit_export_name = match pkg {
     Some(p) => self.interface_id(p, iface_name) + "#" + func.name
     None => iface_name + "#" + func.name
+  }
+  if self.opts.pkg_format == Dsl {
+    sb.write_string("#export_name(")
+    sb.write_string(Json::string(wit_export_name).stringify())
+    sb.write_string(")\n")
   }
   sb.write_string("pub fn ")
   sb.write_string(func_name)
@@ -269,7 +274,7 @@ fn Generator::type_returns_multivalue(
     None => false
     Some(ty) =>
       match ty {
-        String_ => !(self.opts.use_js_string_builtins)
+        String_ => !self.opts.use_js_string_builtins
         Id(id) => {
           let typedef = self.resolve.types[id]
           match typedef.kind {
@@ -428,9 +433,9 @@ fn Generator::generate_param_lift(
 fn Generator::generate_field_lift(
   self : Generator,
   base_ptr : String,
-  offset : Int,
+  offset : Int32,
   ty : @resolve.Type,
-  depth? : Int = 0,
+  depth~ : Int32 = 0,
 ) -> String {
   let offset_str = if offset == 0 {
     base_ptr
@@ -639,7 +644,7 @@ fn Generator::lifted_param_name(
 fn Generator::compute_record_size(
   self : Generator,
   fields : Array[@resolve.RecordField],
-) -> Int {
+) -> Int32 {
   let mut size = 0
   for field in fields {
     size = size + self.type_size(field.field_type)
@@ -785,10 +790,10 @@ fn Generator::generate_result_lower_indirect(
                 self.generate_field_lower(
                   sb,
                   "retptr + " + payload_off.to_string(),
-                    err_ty.unwrap(),
-                    "e",
-                  )
-                  sb.write_string("    }\n")
+                  err_ty.unwrap(),
+                  "e",
+                )
+                sb.write_string("    }\n")
               }
               sb.write_string("  }\n")
               sb.write_string("  retptr\n")

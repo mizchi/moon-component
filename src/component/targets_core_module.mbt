@@ -17,8 +17,8 @@ fn normalize_core_name(name : Bytes) -> String {
 ///|
 priv struct CoreModuleExtern {
   name : Bytes
-  kind : UInt
-  type_idx : UInt
+  kind : UInt32
+  type_idx : UInt32
 }
 
 ///|
@@ -49,7 +49,7 @@ fn parse_core_module_type_detail(
           let name = parser.read_name()
           let ext_kind = parser.read_byte().to_uint()
           let type_idx = parser.read_u32_leb128()
-          imports.push({ name, kind: ext_kind, type_idx })
+          imports.push({ name, kind: ext_kind, type_idx, })
         }
         0x01 => {
           let entries = parse_core_rec_group(parser)
@@ -69,12 +69,12 @@ fn parse_core_module_type_detail(
           let name = parser.read_name()
           let ext_kind = parser.read_byte().to_uint()
           let type_idx = parser.read_u32_leb128()
-          exports.push({ name, kind: ext_kind, type_idx })
+          exports.push({ name, kind: ext_kind, type_idx, })
         }
         _ => return Err("invalid module type decl")
       }
     }
-    Ok({ types, imports, exports })
+    Ok({ types, imports, exports, })
   } catch {
     e => Err("core module type parse error: " + e.to_string())
   }
@@ -153,8 +153,8 @@ fn parse_core_module_detail_from_wasm(
     let types : Array[Bytes] = []
     let imports : Array[CoreModuleExtern] = []
     let exports : Array[CoreModuleExtern] = []
-    let func_type_indices : Array[UInt] = []
-    while !(parser.eof()) {
+    let func_type_indices : Array[UInt32] = []
+    while !parser.eof() {
       let section_id = parser.read_byte().to_uint()
       let section_size = parser.read_u32_leb128()
       let section_start = parser.get_pos()
@@ -176,24 +176,24 @@ fn parse_core_module_detail_from_wasm(
             match kind {
               0x00 => {
                 let type_idx = parser.read_u32_leb128()
-                imports.push({ name, kind, type_idx })
+                imports.push({ name, kind, type_idx, })
                 func_type_indices.push(type_idx)
               }
               0x01 => {
                 skip_wasm_table_type(parser)
-                if !(opts.best_effort) {
+                if !opts.best_effort {
                   return Err("unsupported core module import kind: table")
                 }
               }
               0x02 => {
                 skip_wasm_memory_type(parser)
-                if !(opts.best_effort) {
+                if !opts.best_effort {
                   return Err("unsupported core module import kind: memory")
                 }
               }
               0x03 => {
                 skip_wasm_global_type(parser)
-                if !(opts.best_effort) {
+                if !opts.best_effort {
                   return Err("unsupported core module import kind: global")
                 }
               }
@@ -222,8 +222,8 @@ fn parse_core_module_detail_from_wasm(
                 return Err("core module export func index out of range")
               }
               let type_idx = func_type_indices[index.reinterpret_as_int()]
-              exports.push({ name, kind, type_idx })
-            } else if !(opts.best_effort) {
+              exports.push({ name, kind, type_idx, })
+            } else if !opts.best_effort {
               return Err(
                 "unsupported core module export kind: 0x\{kind.to_string()}",
               )
@@ -236,7 +236,7 @@ fn parse_core_module_detail_from_wasm(
         parser.set_pos(section_end)
       }
     }
-    Ok({ types, imports, exports })
+    Ok({ types, imports, exports, })
   } catch {
     e => Err("core module wasm parse error: " + e.to_string())
   }
@@ -244,7 +244,7 @@ fn parse_core_module_detail_from_wasm(
 
 ///|
 fn empty_core_module_detail() -> CoreModuleTypeDetail {
-  { types: [], imports: [], exports: [] }
+  { types: [], imports: [], exports: [], }
 }
 
 ///|
@@ -253,7 +253,7 @@ fn check_core_module_detail_subtype(
   b : CoreModuleTypeDetail,
   opts : TypeCheckOptions,
 ) -> Result[Unit, String] {
-  let type_map : Map[UInt, UInt] = {}
+  let type_map : Map[UInt32, UInt32] = {}
   match check_core_module_imports_subtype(a, b, type_map, opts) {
     Ok(_) => check_core_module_exports_subtype(a, b, type_map, opts)
     Err(e) => Err(e)
@@ -293,7 +293,7 @@ fn resolve_core_module_type_detail(
 ///|
 fn resolve_core_module_export_detail(
   detail : ComponentDetail,
-  index : UInt,
+  index : UInt32,
   opts : TypeCheckOptions,
 ) -> Result[CoreModuleTypeDetail, String] {
   let import_types : Array[ComponentTypeRef] = []
@@ -387,7 +387,7 @@ fn core_extern_map(
 fn check_core_module_imports_subtype(
   a : CoreModuleTypeDetail,
   b : CoreModuleTypeDetail,
-  type_map : Map[UInt, UInt],
+  type_map : Map[UInt32, UInt32],
   opts : TypeCheckOptions,
 ) -> Result[Unit, String] {
   let map_a = match core_extern_map(a.imports) {
@@ -427,7 +427,7 @@ fn check_core_module_imports_subtype(
 fn check_core_module_exports_subtype(
   a : CoreModuleTypeDetail,
   b : CoreModuleTypeDetail,
-  type_map : Map[UInt, UInt],
+  type_map : Map[UInt32, UInt32],
   opts : TypeCheckOptions,
 ) -> Result[Unit, String] {
   let map_a = match core_extern_map(a.exports) {
@@ -465,11 +465,11 @@ fn check_core_module_exports_subtype(
 
 ///|
 fn check_core_type_index_pair(
-  a_idx : UInt,
-  b_idx : UInt,
+  a_idx : UInt32,
+  b_idx : UInt32,
   types_a : Array[Bytes],
   types_b : Array[Bytes],
-  type_map : Map[UInt, UInt],
+  type_map : Map[UInt32, UInt32],
   opts : TypeCheckOptions,
 ) -> Result[Unit, String] {
   match type_map.get(a_idx) {
@@ -493,7 +493,7 @@ fn check_core_type_index_pair(
 }
 
 ///|
-fn get_core_type_raw(types : Array[CoreTypeRaw], idx : UInt) -> CoreTypeRaw? {
+fn get_core_type_raw(types : Array[CoreTypeRaw], idx : UInt32) -> CoreTypeRaw? {
   if idx < types.length().reinterpret_as_uint() {
     Some(types[idx.reinterpret_as_int()])
   } else {
@@ -505,8 +505,8 @@ fn get_core_type_raw(types : Array[CoreTypeRaw], idx : UInt) -> CoreTypeRaw? {
 fn check_core_module_type_subtype(
   types_a : Array[CoreTypeRaw],
   types_b : Array[CoreTypeRaw],
-  a_idx : UInt,
-  b_idx : UInt,
+  a_idx : UInt32,
+  b_idx : UInt32,
   opts : TypeCheckOptions,
 ) -> Result[Unit, String] {
   let a_raw = get_core_type_raw(types_a, a_idx)
@@ -520,7 +520,7 @@ fn check_core_module_type_subtype(
         let detail_b = parse_core_module_type_detail(tb.raw)
         match (detail_a, detail_b) {
           (Ok(da), Ok(db)) => {
-            let type_map : Map[UInt, UInt] = {}
+            let type_map : Map[UInt32, UInt32] = {}
             match check_core_module_imports_subtype(da, db, type_map, opts) {
               Ok(_) => check_core_module_exports_subtype(da, db, type_map, opts)
               Err(e) => Err(e)

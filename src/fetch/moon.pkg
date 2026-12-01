@@ -1,6 +1,6 @@
 import {
-  "mizchi/moon_component/src/resolve" @resolve,
-  "mizchi/moon_component/src/wkg" @wkg,
-  "mizchi/x/http" @http,
-  "mizchi/x/fs" @fs,
+  "mizchi/moon_component/src/resolve",
+  "mizchi/moon_component/src/wkg",
+  "mizchi/x/http",
+  "mizchi/x/fs",
 }

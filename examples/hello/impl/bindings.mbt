@@ -2,6 +2,7 @@
 // DO NOT EDIT - this file is regenerated
 
 ///| Re-export cabi_realloc for wasm linking
+#export_name("cabi_realloc")
 pub fn cabi_realloc(
   old_ptr : Int,
   old_size : Int,
@@ -11,6 +12,7 @@ pub fn cabi_realloc(
   @cabi.cabi_realloc(old_ptr, old_size, align, new_size)
 }
 
+#export_name("local:hello/greet#greet")
 pub fn wasmExportGreet(name_ptr : Int, name_len : Int) -> Int {
   let name = @cabi.cabi_lift_string(name_ptr, name_len)
   let result = greet(name)
@@ -19,9 +21,4 @@ pub fn wasmExportGreet(name_ptr : Int, name_len : Int) -> Int {
   @cabi.cabi_write_i32(retptr, ptr)
   @cabi.cabi_write_i32(retptr + 4, len)
   retptr
-}
-
-///|
-fn main {
-  ()
 }

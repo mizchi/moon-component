@@ -6,7 +6,7 @@ pub fn append_bytes(dst : Array[Byte], src : Array[Byte]) -> Unit {
 }
 
 ///|
-pub fn encode_u32_leb128(value : UInt) -> Array[Byte] {
+pub fn encode_u32_leb128(value : UInt32) -> Array[Byte] {
   let mut v = value
   let out : Array[Byte] = []
   while true {
@@ -42,7 +42,7 @@ fn encode_externname(name : Bytes) -> Array[Byte] {
 ///|
 pub fn push_section(
   out : Array[Byte],
-  id : UInt,
+  id : UInt32,
   payload : Array[Byte],
 ) -> Unit {
   if payload.length() == 0 {
@@ -54,7 +54,7 @@ pub fn push_section(
 }
 
 ///|
-fn extern_kind_sort(kind : ExternKind) -> UInt? {
+fn extern_kind_sort(kind : ExternKind) -> UInt32? {
   match kind {
     Func => Some(0x01U)
     Value => Some(0x02U)
@@ -88,7 +88,7 @@ pub fn encode_import(info : ImportInfo) -> Array[Byte] {
 pub fn encode_export(
   name : Bytes,
   kind : ExternKind,
-  idx : UInt,
+  idx : UInt32,
 ) -> Array[Byte] {
   let out : Array[Byte] = []
   append_bytes(out, encode_externname(name))
@@ -102,7 +102,7 @@ pub fn encode_export(
 ///|
 pub fn encode_alias(
   kind : ExternKind,
-  instance_idx : UInt,
+  instance_idx : UInt32,
   name : Bytes,
 ) -> Array[Byte] {
   let out : Array[Byte] = []
@@ -116,7 +116,7 @@ pub fn encode_alias(
 
 ///|
 pub fn encode_instance(
-  component_idx : UInt,
+  component_idx : UInt32,
   args : Array[InstantiateArgEntry],
 ) -> Array[Byte] {
   let out : Array[Byte] = []
@@ -136,5 +136,5 @@ pub fn encode_instance(
 pub(all) struct InstantiateArgEntry {
   name : Bytes
   kind : ExternKind
-  idx : UInt
+  idx : UInt32
 }

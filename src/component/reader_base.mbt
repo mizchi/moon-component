@@ -2,23 +2,23 @@
 /// Parser for WASM binary format (Core WASM and Component Model)
 pub struct Parser {
   bytes : Bytes
-  mut pos : Int
+  mut pos : Int32
 }
 
 ///|
 pub fn Parser::new(bytes : Bytes) -> Parser {
-  { bytes, pos: 0 }
+  { bytes, pos: 0, }
 }
 
 ///|
 /// Get current position
-pub fn Parser::get_pos(self : Parser) -> Int {
+pub fn Parser::get_pos(self : Parser) -> Int32 {
   self.pos
 }
 
 ///|
 /// Set current position
-pub fn Parser::set_pos(self : Parser, pos : Int) -> Unit {
+pub fn Parser::set_pos(self : Parser, pos : Int32) -> Unit {
   self.pos = pos
 }
 
@@ -29,7 +29,7 @@ pub fn Parser::eof(self : Parser) -> Bool {
 
 ///|
 /// Returns the number of bytes remaining to be parsed.
-pub fn Parser::remaining(self : Parser) -> Int {
+pub fn Parser::remaining(self : Parser) -> Int32 {
   self.bytes.length() - self.pos
 }
 
@@ -57,9 +57,9 @@ pub fn Parser::peek_byte(self : Parser) -> Byte? {
 ///|
 pub fn Parser::read_bytes(
   self : Parser,
-  n : UInt,
+  n : UInt32,
 ) -> BytesView raise ParseError {
-  let n_int = UInt::reinterpret_as_int(n)
+  let n_int = UInt32::reinterpret_as_int(n)
   guard n_int >= 0 else {
     raise ParseError::InvalidFormat("bytes length beyond Int max value")
   }
@@ -77,7 +77,7 @@ pub fn Parser::read_bytes(
 
 ///|
 /// Skip n bytes.
-pub fn Parser::skip(self : Parser, n : Int) -> Unit raise ParseError {
+pub fn Parser::skip(self : Parser, n : Int32) -> Unit raise ParseError {
   if self.pos + n <= self.bytes.length() {
     self.pos = self.pos + n
   } else {
@@ -92,8 +92,8 @@ pub fn Parser::skip(self : Parser, n : Int) -> Unit raise ParseError {
 /// Slice bytes from the underlying buffer.
 pub fn Parser::slice(
   self : Parser,
-  start : Int,
-  end : Int,
+  start : Int32,
+  end : Int32,
 ) -> Bytes raise ParseError {
   if start < 0 || end < start || end > self.bytes.length() {
     raise ParseError::InvalidFormat("invalid slice range")

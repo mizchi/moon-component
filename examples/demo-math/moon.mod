@@ -1,0 +1,3 @@
+name = "demo/math"
+
+version = "0.1.0"

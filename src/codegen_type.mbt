@@ -2,7 +2,7 @@
 
 ///|
 /// Get the size of a type in bytes (for canonical ABI)
-fn Generator::type_size(self : Generator, ty : @resolve.Type) -> Int {
+fn Generator::type_size(self : Generator, ty : @resolve.Type) -> Int32 {
   match ty {
     Bool | U8 | S8 => 1
     U16 | S16 => 2
@@ -104,7 +104,7 @@ fn Generator::type_size(self : Generator, ty : @resolve.Type) -> Int {
 
 ///|
 /// Get the alignment of a type (for canonical ABI)
-fn Generator::type_align(self : Generator, ty : @resolve.Type) -> Int {
+fn Generator::type_align(self : Generator, ty : @resolve.Type) -> Int32 {
   match ty {
     Bool | U8 | S8 => 1
     U16 | S16 => 2
@@ -195,13 +195,13 @@ fn Generator::type_align(self : Generator, ty : @resolve.Type) -> Int {
 
 ///|
 /// Align a value up to the given alignment
-fn align_to(x : Int, align : Int) -> Int {
+fn align_to(x : Int32, align : Int32) -> Int32 {
   (x + align - 1) & -align
 }
 
 ///|
 /// Discriminant size in bytes based on case count
-fn disc_size(num_cases : Int) -> Int {
+fn disc_size(num_cases : Int32) -> Int32 {
   if num_cases <= 256 {
     1
   } else if num_cases <= 65536 {
@@ -216,7 +216,7 @@ fn disc_size(num_cases : Int) -> Int {
 fn disc_write_code(
   ptr_expr : String,
   val_expr : String,
-  num_cases : Int,
+  num_cases : Int32,
 ) -> String {
   let ds = disc_size(num_cases)
   if ds == 1 {
@@ -228,7 +228,7 @@ fn disc_write_code(
 
 ///|
 /// Generate discriminant read expression (returns Int)
-fn disc_read_code(ptr_expr : String, num_cases : Int) -> String {
+fn disc_read_code(ptr_expr : String, num_cases : Int32) -> String {
   let ds = disc_size(num_cases)
   if ds == 1 {
     "@cabi.cabi_read_u8(" + ptr_expr + ").to_int()"
@@ -244,7 +244,7 @@ fn disc_read_code(ptr_expr : String, num_cases : Int) -> String {
 fn Generator::variant_payload_offset(
   self : Generator,
   cases : Array[@resolve.VariantCase],
-) -> Int {
+) -> Int32 {
   let ds = disc_size(cases.length())
   let mut max_case_align = 1
   for case in cases {
@@ -267,7 +267,7 @@ fn Generator::generate_list_elem_lift(
   self : Generator,
   elem_ty : @resolve.Type,
   ptr_var : String,
-  depth? : Int = 0,
+  depth~ : Int32 = 0,
 ) -> String {
   match elem_ty {
     Bool => "@cabi.cabi_read_u8(" + ptr_var + ") != b'\\x00'"
@@ -887,14 +887,13 @@ fn Generator::type_name_with_prefix(
           let err_str = if err_str == "()" { "Unit" } else { err_str }
           "Result[" + ok_str + ", " + err_str + "]"
         }
-        Tuple(types) => {
+        Tuple(types) =>
           if types.length() == 0 {
             "Unit"
           } else {
             let parts = types.map(fn(t) { self.type_name(t) })
             "(" + parts.join(", ") + ")"
           }
-        }
         _ => {
           let base_name = self.resolve_type_name_with_prefix(id, use_prefix)
           base_name
@@ -905,14 +904,14 @@ fn Generator::type_name_with_prefix(
 }
 
 ///|
-fn Generator::resolve_type_name(self : Generator, id : Int) -> String {
+fn Generator::resolve_type_name(self : Generator, id : Int32) -> String {
   self.resolve_type_name_with_prefix(id, false)
 }
 
 ///|
 fn Generator::resolve_type_name_with_prefix(
   self : Generator,
-  id : Int,
+  id : Int32,
   use_prefix : Bool,
 ) -> String {
   let typedef = self.resolve.types[id]
@@ -968,12 +967,13 @@ fn Generator::result_to_ffi(
 
 ///|
 /// Flat value type for canonical ABI param/result flattening
+#derive(Eq)
 enum FlatValType {
   FlatI32
   FlatI64
   FlatF32
   FlatF64
-} derive(Eq)
+}
 
 ///|
 /// Join two flat types per canonical ABI rules
@@ -1141,9 +1141,9 @@ fn Generator::generate_flat_lift_expr(
   self : Generator,
   ty : @resolve.Type,
   param_base : String,
-  pos : Int,
+  pos : Int32,
   joined : Array[FlatValType],
-) -> (String, Int) {
+) -> (String, Int32) {
   match ty {
     Bool => {
       let p = param_base + "_p" + pos.to_string()

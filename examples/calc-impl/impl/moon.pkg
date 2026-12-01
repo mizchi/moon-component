@@ -1,0 +1,5 @@
+import {
+  "example/calc/src" @calc,
+}
+
+pkgtype(kind: "foreign_library")
