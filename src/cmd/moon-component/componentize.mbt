@@ -9,6 +9,7 @@ async fn cmd_componentize(args : Array[String]) -> Unit {
   let mut world_name : String? = None
   let mut output_path : String? = None
   let mut package_name : String? = None
+  let adapters : Array[String] = []
   let mut i = 2
   while i < args.length() {
     if (args[i] == "--wit" || args[i] == "--wit-dir") && i + 1 < args.length() {
@@ -23,6 +24,9 @@ async fn cmd_componentize(args : Array[String]) -> Unit {
       i = i + 2
     } else if args[i] == "--package" && i + 1 < args.length() {
       package_name = Some(args[i + 1])
+      i = i + 2
+    } else if args[i] == "--adapt" && i + 1 < args.length() {
+      adapters.push(args[i + 1])
       i = i + 2
     } else if args[i].has_prefix("--") {
       println("Unknown option: " + args[i])
@@ -104,6 +108,11 @@ async fn cmd_componentize(args : Array[String]) -> Unit {
       world.name
     }
   }
+
+  let adapter_flags = adapters
+    .iter()
+    .map(adapter => " --adapt " + shell_quote(adapter))
+    .fold(init="", (flags, flag) => flags + flag)
 
   let tmpdir = @sys.get_env_var("TMPDIR").unwrap_or("/tmp")
   let tmp_prefix = tmpdir + "/mc-componentize"
@@ -190,6 +199,7 @@ async fn cmd_componentize(args : Array[String]) -> Unit {
     let rc4 = run_shell_cmd(
       "wasm-tools component new " +
       shell_quote(embedded_path) +
+      adapter_flags +
       " -o " +
       shell_quote(output),
     )
@@ -235,6 +245,7 @@ async fn cmd_componentize(args : Array[String]) -> Unit {
     let rc2 = run_shell_cmd(
       "wasm-tools component new " +
       shell_quote(embedded_path) +
+      adapter_flags +
       " -o " +
       shell_quote(output),
     )
@@ -254,7 +265,10 @@ async fn cmd_componentize(args : Array[String]) -> Unit {
 ///|
 fn componentize_usage() -> Unit {
   println(
-    "Usage: moon-component componentize <core.wasm> --wit <wit-dir> [--world <name>] [--package <ns:name@version>] -o <output.wasm>",
+    "Usage: moon-component componentize <core.wasm> --wit <wit-dir> [--world <name>] [--package <ns:name@version>] [--adapt <[name=]adapter.wasm>] -o <output.wasm>",
+  )
+  println(
+    "  --adapt: Provide a component adapter. Repeat for multiple adapters.",
   )
   println(
     "  --package: Override WIT package name (auto-detected from the MoonBit module if omitted)",
