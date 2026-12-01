@@ -7,7 +7,7 @@ import {
   "moonbitlang/moon_config@0.4.6",
   "mizchi/x@0.7.1",
   "mizchi/wit@0.4.1",
-  "mizchi/mwac@0.2.2",
+  "mizchi/mwac@0.2.3",
   "moonbitlang/async@0.22.11",
 }
 
