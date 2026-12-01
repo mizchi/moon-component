@@ -1,0 +1,25 @@
+import {
+  "import-test/gen/cabi",
+  "import-test/gen/interface/local/import-test/greet-consumer" @exports,
+  "import-test/stub/local/import-test/greet-consumer" @stub0,
+}
+
+options(
+  "is-main": true,
+  link: {
+    "wasm": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportRun:local:import-test/greet-consumer#run",
+      ],
+      "export-memory-name": "memory",
+    },
+    "wasm-gc": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportRun:local:import-test/greet-consumer#run",
+      ],
+      "export-memory-name": "memory",
+    },
+  },
+)

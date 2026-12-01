@@ -1,4 +1,4 @@
 import {
-  "mizchi/moon_component/src/resolve" @resolve,
-  "moonbitlang/core/json",
+  "mizchi/moon_component/src/internal/moonmod",
+  "mizchi/moon_component/src/resolve",
 }

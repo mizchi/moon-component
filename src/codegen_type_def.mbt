@@ -4,7 +4,7 @@
 fn Generator::generate_type_def(
   self : Generator,
   sb : StringBuilder,
-  type_id : Int,
+  type_id : Int32,
 ) -> Unit {
   let typedef = self.resolve.types[type_id]
   let type_name = match typedef.name {

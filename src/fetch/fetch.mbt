@@ -15,26 +15,24 @@ pub async fn fetch_wit_package(
   let (resp, body) = @http.get(url) catch {
     @http.NetworkError(msg) =>
       raise Failure::Failure("HTTP error fetching " + url + ": " + msg)
-    @http.InvalidUrl(msg) =>
-      raise Failure::Failure("Invalid URL: " + msg)
+    @http.InvalidUrl(msg) => raise Failure::Failure("Invalid URL: " + msg)
     @http.TimeoutError => raise Failure::Failure("Timeout fetching " + url)
     @http.NotSupported =>
       raise Failure::Failure("HTTP not supported on this target")
   }
   if resp.code != 200 {
-    raise Failure::Failure(
-      "HTTP " + resp.code.to_string() + " fetching " + url,
-    )
+    raise Failure::Failure("HTTP " + resp.code.to_string() + " fetching " + url)
   }
   let wasm_bytes = body.binary()
 
   // Write to output directory
   let dir = output_dir + "/" + pkg.ns + "_" + pkg.name
-  @fs.mkdir(dir, permission=0o755, recursive=true) catch { _ => () }
+  @fs.mkdir(dir, permission=0o755, recursive=true) catch {
+    _ => ()
+  }
   let path = dir + "/" + pkg.ns + "_" + pkg.name + ".wasm"
   @fs.write_file(path, body) catch {
-    @fs.IOError(msg) =>
-      raise Failure::Failure("failed to write: " + msg)
+    @fs.IOError(msg) => raise Failure::Failure("failed to write: " + msg)
   }
   ignore(wasm_bytes)
 }
@@ -51,7 +49,9 @@ pub async fn fetch_wit_deps(
     None => @wkg.WkgRegistry::default()
   }
   let deps_dir = wit_dir + "/deps"
-  @fs.mkdir(deps_dir, permission=0o755, recursive=true) catch { _ => () }
+  @fs.mkdir(deps_dir, permission=0o755, recursive=true) catch {
+    _ => ()
+  }
   for dep in deps {
     let version = match dep.version {
       Some(v) => v
@@ -77,7 +77,9 @@ pub async fn fetch_wit_deps(
       continue
     }
     let dir = deps_dir + "/" + dep.ns + "_" + dep.name
-    @fs.mkdir(dir, permission=0o755, recursive=true) catch { _ => () }
+    @fs.mkdir(dir, permission=0o755, recursive=true) catch {
+      _ => ()
+    }
     let path = dir + "/" + dep.ns + "_" + dep.name + ".wasm"
     @fs.write_file(path, body) catch {
       @fs.IOError(msg) =>

@@ -1,0 +1,16 @@
+warnings = "-44"
+
+import {
+  "import-test/gen/cabi",
+}
+
+options(
+  link: {
+    "wasm": {
+      "exports": [ "wasmExportRun:local:import-test/greet-consumer#run" ],
+    },
+    "wasm-gc": {
+      "exports": [ "wasmExportRun:local:import-test/greet-consumer#run" ],
+    },
+  },
+)

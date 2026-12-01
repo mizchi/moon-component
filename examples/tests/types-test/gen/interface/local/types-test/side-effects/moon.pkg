@@ -1,0 +1,22 @@
+warnings = "-44"
+
+import {
+  "types-test/gen/cabi",
+}
+
+options(
+  link: {
+    "wasm": {
+      "exports": [
+        "wasmExportNoParamsNoReturn:local:types-test/side-effects#no-params-no-return",
+        "wasmExportNoReturn:local:types-test/side-effects#no-return",
+      ],
+    },
+    "wasm-gc": {
+      "exports": [
+        "wasmExportNoParamsNoReturn:local:types-test/side-effects#no-params-no-return",
+        "wasmExportNoReturn:local:types-test/side-effects#no-return",
+      ],
+    },
+  },
+)

@@ -2,10 +2,7 @@
 /// Test PackageName parsing
 test "package_name_parse" {
   let pkg = @resolve.PackageName::parse("wasi:http@0.2.0")
-  inspect(
-    pkg,
-    content="Some({ns: wasi, name: http, version: Some(0.2.0)})",
-  )
+  inspect(pkg, content="Some({ns: wasi, name: http, version: Some(0.2.0)})")
   let pkg2 = @resolve.PackageName::parse("wasi:cli")
   inspect(pkg2, content="Some({ns: wasi, name: cli, version: None})")
   let pkg3 = @resolve.PackageName::parse("invalid")
@@ -21,7 +18,7 @@ test "package_name_to_string" {
     version: Some("0.2.0"),
   }
   inspect(pkg.to_string(), content="wasi:http@0.2.0")
-  let pkg2 : @resolve.PackageName = { ns: "wasi", name: "cli", version: None }
+  let pkg2 : @resolve.PackageName = { ns: "wasi", name: "cli", version: None, }
   inspect(pkg2.to_string(), content="wasi:cli")
 }
 
@@ -39,7 +36,7 @@ test "wkg_registry_urls" {
     registry.wit_url(pkg),
     content="https://wa.dev/v1/wasi/http/0.2.0/wit",
   )
-  let pkg2 : @resolve.PackageName = { ns: "wasi", name: "cli", version: None }
+  let pkg2 : @resolve.PackageName = { ns: "wasi", name: "cli", version: None, }
   inspect(registry.wit_url(pkg2), content="https://wa.dev/v1/wasi/cli/wit")
 }
 
@@ -61,8 +58,8 @@ test "wkg_fetch_command" {
 /// Test generate_fetch_script
 test "generate_fetch_script" {
   let deps : Array[@resolve.PackageName] = [
-    { ns: "wasi", name: "http", version: Some("0.2.0") },
-    { ns: "wasi", name: "cli", version: None },
+    { ns: "wasi", name: "http", version: Some("0.2.0"), },
+    { ns: "wasi", name: "cli", version: None, },
   ]
   let script = generate_fetch_script(deps, "wit")
   inspect(script.contains("wkg wit fetch wasi:http@0.2.0"), content="true")

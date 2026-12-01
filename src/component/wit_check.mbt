@@ -8,12 +8,12 @@ fn world_item_kind(item : @wit.RWorldItem) -> ExternKind {
 }
 
 ///|
-fn pair_key(a : Int, b : Int) -> String {
+fn pair_key(a : Int32, b : Int32) -> String {
   a.to_string() + ":" + b.to_string()
 }
 
 ///|
-fn mark_seen(seen : Map[String, Bool], a : Int, b : Int) -> Bool {
+fn mark_seen(seen : Map[String, Bool], a : Int32, b : Int32) -> Bool {
   let key = pair_key(a, b)
   if seen.contains(key) {
     true
@@ -68,9 +68,9 @@ fn eq_rtype_opt(
 ///|
 fn eq_type_def(
   a_res : @wit.Resolve,
-  a_id : Int,
+  a_id : Int32,
   b_res : @wit.Resolve,
-  b_id : Int,
+  b_id : Int32,
   seen : Map[String, Bool],
 ) -> Bool {
   if mark_seen(seen, a_id, b_id) {
@@ -99,12 +99,12 @@ fn eq_type_def(
 
 ///|
 priv enum AliasTarget {
-  AliasId(Int)
+  AliasId(Int32)
   AliasPrim(@wit.RType)
 }
 
 ///|
-fn unwrap_alias(res : @wit.Resolve, id : Int) -> AliasTarget? {
+fn unwrap_alias(res : @wit.Resolve, id : Int32) -> AliasTarget? {
   let seen : Map[String, Bool] = {}
   unwrap_alias_inner(res, id, seen)
 }
@@ -112,7 +112,7 @@ fn unwrap_alias(res : @wit.Resolve, id : Int) -> AliasTarget? {
 ///|
 fn unwrap_alias_inner(
   res : @wit.Resolve,
-  id : Int,
+  id : Int32,
   seen : Map[String, Bool],
 ) -> AliasTarget? {
   let key = id.to_string()
@@ -154,13 +154,7 @@ fn eq_type_kind(
         if a_field.name != b_field.name {
           return false
         }
-        if !eq_rtype(
-          a_res,
-          a_field.field_type,
-          b_res,
-          b_field.field_type,
-          seen,
-        ) {
+        if !eq_rtype(a_res, a_field.field_type, b_res, b_field.field_type, seen) {
           return false
         }
       }
@@ -176,13 +170,7 @@ fn eq_type_kind(
         if a_case.name != b_case.name {
           return false
         }
-        if !eq_rtype_opt(
-          a_res,
-          a_case.case_type,
-          b_res,
-          b_case.case_type,
-          seen,
-        ) {
+        if !eq_rtype_opt(a_res, a_case.case_type, b_res, b_case.case_type, seen) {
           return false
         }
       }
@@ -203,7 +191,7 @@ fn eq_type_kind(
         return false
       }
       for i in 0..<a_items.length() {
-        if !(eq_rtype(a_res, a_items[i], b_res, b_items[i], seen)) {
+        if !eq_rtype(a_res, a_items[i], b_res, b_items[i], seen) {
           return false
         }
       }
@@ -257,7 +245,7 @@ fn eq_function(
     if a_name != b_name {
       return false
     }
-    if !(eq_rtype(a_res, a_ty, b_res, b_ty, seen)) {
+    if !eq_rtype(a_res, a_ty, b_res, b_ty, seen) {
       return false
     }
   }
@@ -278,7 +266,7 @@ fn eq_interface(
   for name, a_func in a_iface.functions {
     match b_iface.functions.get(name) {
       Some(b_func) =>
-        if !(eq_function(a_res, a_func, b_res, b_func, seen)) {
+        if !eq_function(a_res, a_func, b_res, b_func, seen) {
           return false
         }
       None => return false
@@ -290,7 +278,7 @@ fn eq_interface(
   for name, a_id in a_iface.types {
     match b_iface.types.get(name) {
       Some(b_id) =>
-        if !(eq_type_def(a_res, a_id, b_res, b_id, seen)) {
+        if !eq_type_def(a_res, a_id, b_res, b_id, seen) {
           return false
         }
       None => return false
@@ -357,7 +345,7 @@ pub fn check_plug_wit(
         None => ()
       }
     }
-    if candidate && !(matched) {
+    if candidate && !matched {
       return Err("WIT mismatch for import `\{name}`")
     }
   }

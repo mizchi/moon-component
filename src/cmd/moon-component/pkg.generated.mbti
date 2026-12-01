@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "mizchi/moon_component/src/main"
+package "mizchi/moon_component/src/cmd/moon-component"
 
 // Values
 
@@ -10,4 +10,3 @@ package "mizchi/moon_component/src/main"
 // Type aliases
 
 // Traits
-

@@ -1,0 +1,24 @@
+warnings = "-44"
+
+import {
+  "types-test/gen/cabi",
+}
+
+options(
+  link: {
+    "wasm": {
+      "exports": [
+        "wasmExportEchoPermissions:local:types-test/flags-test#echo-permissions",
+        "wasmExportHasRead:local:types-test/flags-test#has-read",
+        "wasmExportHasWrite:local:types-test/flags-test#has-write",
+      ],
+    },
+    "wasm-gc": {
+      "exports": [
+        "wasmExportEchoPermissions:local:types-test/flags-test#echo-permissions",
+        "wasmExportHasRead:local:types-test/flags-test#has-read",
+        "wasmExportHasWrite:local:types-test/flags-test#has-write",
+      ],
+    },
+  },
+)

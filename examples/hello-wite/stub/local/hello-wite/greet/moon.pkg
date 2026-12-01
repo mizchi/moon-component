@@ -1,0 +1,3 @@
+import {
+  "hello-wite/gen/interface/local/hello-wite/greet" @exports,
+}

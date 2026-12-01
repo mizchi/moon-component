@@ -13,6 +13,7 @@ pub fn wkg_fetch_command(@resolve.PackageName, String) -> String
 // Errors
 
 // Types and methods
+#derive(Show)
 pub struct WkgRegistry {
   base_url : String
 }
@@ -20,9 +21,7 @@ pub fn WkgRegistry::default() -> Self
 pub fn WkgRegistry::new(String) -> Self
 pub fn WkgRegistry::package_url(Self, @resolve.PackageName) -> String
 pub fn WkgRegistry::wit_url(Self, @resolve.PackageName) -> String
-pub impl Show for WkgRegistry
 
 // Type aliases
 
 // Traits
-

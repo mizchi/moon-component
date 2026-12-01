@@ -1,0 +1,19 @@
+import {
+  "mizchi/moon_component/src/internal/moonmod",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "mizchi/x/fs",
+  "mizchi/x/sys",
+  "mizchi/x/process",
+  "mizchi/wit",
+  "mizchi/moon_component/src" @codegen,
+  "mizchi/moon_component/src/resolve",
+  "mizchi/moon_component/src/component",
+  "mizchi/mwac/composer",
+  "mizchi/moon_component/src/fetch",
+  "moonbitlang/async",
+}
+
+supported_targets = "+native+js"
+
+pkgtype(kind: "executable")

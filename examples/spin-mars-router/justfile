@@ -1,7 +1,10 @@
 default:
     @just --list
 
-build:
+bindings:
+    moon-component generate wit/world.wit --wit wit --out-dir .
+
+build: bindings
     moon build --target wasm --release impl
 
 componentize: build

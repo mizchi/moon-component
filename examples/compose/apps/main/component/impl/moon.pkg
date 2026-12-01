@@ -1,0 +1,37 @@
+import {
+  "example/app-component/gen/cabi",
+  "example/app-component/gen/interface/example/math/operations" @math,
+  "example/app-component/gen/interface/example/strings/utils" @strings,
+}
+
+options(
+  "is-main": true,
+  link: {
+    "wasm": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportCalcAdd:example:app/api#calc-add",
+        "wasmExportCalcFactorial:example:app/api#calc-factorial",
+        "wasmExportCalcMultiply:example:app/api#calc-multiply",
+        "wasmExportDescribeFactorial:example:app/api#describe-factorial",
+        "wasmExportStrRepeat:example:app/api#str-repeat",
+        "wasmExportStrReverse:example:app/api#str-reverse",
+        "wasmExportStrUppercase:example:app/api#str-uppercase",
+      ],
+      "export-memory-name": "memory",
+    },
+    "wasm-gc": {
+      "exports": [
+        "cabi_realloc:cabi_realloc",
+        "wasmExportCalcAdd:example:app/api#calc-add",
+        "wasmExportCalcFactorial:example:app/api#calc-factorial",
+        "wasmExportCalcMultiply:example:app/api#calc-multiply",
+        "wasmExportDescribeFactorial:example:app/api#describe-factorial",
+        "wasmExportStrRepeat:example:app/api#str-repeat",
+        "wasmExportStrReverse:example:app/api#str-reverse",
+        "wasmExportStrUppercase:example:app/api#str-uppercase",
+      ],
+      "export-memory-name": "memory",
+    },
+  },
+)

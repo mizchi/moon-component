@@ -101,7 +101,7 @@ test "generated cabi stores have no wasm result" {
 /// Test detect_dependencies with external imports
 test "detect_dependencies" {
   // Create a resolve with two packages
-  let iref : @resolve.InterfaceRef = { id: 0 }
+  let iref : @resolve.InterfaceRef = { id: 0, }
   let world : @resolve.World = {
     name: "my-world",
     imports: { "http": @resolve.WorldItem::Interface(iref) },
@@ -153,7 +153,7 @@ test "detect_dependencies" {
 /// Test generate_wite_config output format
 test "generate_wite_config" {
   // Create a resolve with external dependency
-  let iref : @resolve.InterfaceRef = { id: 0 }
+  let iref : @resolve.InterfaceRef = { id: 0, }
   let world : @resolve.World = {
     name: "my-world",
     imports: { "http": @resolve.WorldItem::Interface(iref) },
@@ -229,7 +229,11 @@ test "generate_wite_config_no_deps" {
     exports: {},
     pkg: Some(0),
   }
-  let pkg_name : @resolve.PackageName = { ns: "my", name: "app", version: None }
+  let pkg_name : @resolve.PackageName = {
+    ns: "my",
+    name: "app",
+    version: None,
+  }
   let pkg : @resolve.Package = {
     name: pkg_name,
     interfaces: {},
@@ -263,14 +267,14 @@ fn make_import_gen(
   types : Array[@resolve.TypeDef],
   func : @resolve.Function,
 ) -> Generator {
-  let iref : @resolve.InterfaceRef = { id: 0 }
+  let iref : @resolve.InterfaceRef = { id: 0, }
   let world : @resolve.World = {
     name: "test-world",
     imports: { "api": @resolve.WorldItem::Interface(iref) },
     exports: {},
     pkg: Some(0),
   }
-  let type_map : Map[String, Int] = {}
+  let type_map : Map[String, Int32] = {}
   for i, td in types {
     match td.name {
       Some(n) => type_map[n] = i
@@ -323,9 +327,9 @@ test "import_retptr_size_variant_f64" {
   let typedef : @resolve.TypeDef = {
     name: Some("value"),
     kind: Variant([
-      { name: "val-null", case_type: None },
-      { name: "val-int", case_type: Some(S32) },
-      { name: "val-float", case_type: Some(F64) },
+      { name: "val-null", case_type: None, },
+      { name: "val-int", case_type: Some(S32), },
+      { name: "val-float", case_type: Some(F64), },
     ]),
     owner: @resolve.TypeOwner::Interface(0),
   }
@@ -347,9 +351,9 @@ test "import_retptr_size_variant_s32" {
   let typedef : @resolve.TypeDef = {
     name: Some("op"),
     kind: Variant([
-      { name: "add", case_type: Some(S32) },
-      { name: "sub", case_type: Some(S32) },
-      { name: "nop", case_type: None },
+      { name: "add", case_type: Some(S32), },
+      { name: "sub", case_type: Some(S32), },
+      { name: "nop", case_type: None, },
     ]),
     owner: @resolve.TypeOwner::Interface(0),
   }
@@ -426,11 +430,11 @@ test "import_codegen_variant_return_layout" {
   let typedef : @resolve.TypeDef = {
     name: Some("value"),
     kind: Variant([
-      { name: "val-null", case_type: None },
-      { name: "val-bool", case_type: Some(Bool) },
-      { name: "val-int", case_type: Some(S32) },
-      { name: "val-float", case_type: Some(F64) },
-      { name: "val-str", case_type: Some(String_) },
+      { name: "val-null", case_type: None, },
+      { name: "val-bool", case_type: Some(Bool), },
+      { name: "val-int", case_type: Some(S32), },
+      { name: "val-float", case_type: Some(F64), },
+      { name: "val-str", case_type: Some(String_), },
     ]),
     owner: @resolve.TypeOwner::Interface(0),
   }
@@ -485,9 +489,9 @@ test "import_codegen_variant_param_lower" {
   let typedef : @resolve.TypeDef = {
     name: Some("value"),
     kind: Variant([
-      { name: "val-null", case_type: None },
-      { name: "val-int", case_type: Some(S32) },
-      { name: "val-float", case_type: Some(F64) },
+      { name: "val-null", case_type: None, },
+      { name: "val-int", case_type: Some(S32), },
+      { name: "val-float", case_type: Some(F64), },
     ]),
     owner: @resolve.TypeOwner::Interface(0),
   }
@@ -561,7 +565,7 @@ test "import_codegen_result_param_lower" {
 /// Test detect_dependencies with no external imports
 test "detect_dependencies_no_external" {
   // Create a resolve with single package (no external deps)
-  let iref : @resolve.InterfaceRef = { id: 0 }
+  let iref : @resolve.InterfaceRef = { id: 0, }
   let world : @resolve.World = {
     name: "my-world",
     imports: { "types": @resolve.WorldItem::Interface(iref) },
@@ -574,7 +578,11 @@ test "detect_dependencies_no_external" {
     types: {},
     pkg: Some(0), // same package
   }
-  let pkg_name : @resolve.PackageName = { ns: "my", name: "app", version: None }
+  let pkg_name : @resolve.PackageName = {
+    ns: "my",
+    name: "app",
+    version: None,
+  }
   let pkg : @resolve.Package = {
     name: pkg_name,
     interfaces: { "types": 0 },

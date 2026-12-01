@@ -1,0 +1,22 @@
+warnings = "-44"
+
+import {
+  "types-test/gen/cabi",
+}
+
+options(
+  link: {
+    "wasm": {
+      "exports": [
+        "wasmExportColorName:local:types-test/enums#color-name",
+        "wasmExportEchoColor:local:types-test/enums#echo-color",
+      ],
+    },
+    "wasm-gc": {
+      "exports": [
+        "wasmExportColorName:local:types-test/enums#color-name",
+        "wasmExportEchoColor:local:types-test/enums#echo-color",
+      ],
+    },
+  },
+)

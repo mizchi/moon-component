@@ -76,7 +76,7 @@ fn normalize_func_name(name : String, kind : @resolve.FunctionKind) -> String {
         let sb = StringBuilder::new()
         let mut dot_found = false
         for c in rest {
-          if c == '.' && !(dot_found) {
+          if c == '.' && !dot_found {
             sb.write_char('_')
             dot_found = true
           } else if c == '-' {
@@ -98,7 +98,7 @@ fn normalize_func_name(name : String, kind : @resolve.FunctionKind) -> String {
         let sb = StringBuilder::new()
         let mut dot_found = false
         for c in rest {
-          if c == '.' && !(dot_found) {
+          if c == '.' && !dot_found {
             sb.write_char('_')
             dot_found = true
           } else if c == '-' {
@@ -117,7 +117,7 @@ fn normalize_func_name(name : String, kind : @resolve.FunctionKind) -> String {
 
 ///|
 /// Get substring from start index to end
-fn string_suffix(s : String, start : Int) -> String {
+fn string_suffix(s : String, start : Int32) -> String {
   let sb = StringBuilder::new()
   let chars = s.to_array()
   for i = start; i < chars.length(); i = i + 1 {
@@ -141,23 +141,6 @@ fn write_exports_info_json(
     sb.write_string(":")
     sb.write_string(info.wit_name)
     sb.write_string("\"")
-  }
-}
-
-///|
-/// Write export entries for DSL format from ExportInfo array
-fn write_exports_info_dsl(
-  sb : StringBuilder,
-  exports : Array[ExportInfo],
-  indent : String,
-) -> Unit {
-  for info in exports {
-    sb.write_string(indent)
-    sb.write_string("\"")
-    sb.write_string(info.func_name)
-    sb.write_string(":")
-    sb.write_string(info.wit_name)
-    sb.write_string("\",\n")
   }
 }
 
@@ -203,7 +186,7 @@ fn Generator::interface_id(
 ///|
 fn Generator::interface_path(
   self : Generator,
-  id : Int,
+  id : Int32,
   filename : String,
 ) -> String {
   let iface = self.resolve.interfaces[id]
@@ -296,7 +279,7 @@ pub fn Generator::detect_dependencies(
             if is_external {
               let pkg = self.resolve.packages[pkg_id]
               let key = pkg.name.ns + ":" + pkg.name.name
-              if !(seen.contains(key)) {
+              if !seen.contains(key) {
                 seen[key] = true
                 deps.push({
                   ns: pkg.name.ns,
@@ -371,7 +354,7 @@ fn Generator::generate_wkg_toml(
     Some(out) => out + "/wkg.toml"
     None => "wkg.toml"
   }
-  self.output.push({ path, content: sb.to_string(), is_stub: false })
+  self.output.push({ path, content: sb.to_string(), is_stub: false, })
 }
 
 ///|
@@ -427,7 +410,7 @@ fn Generator::generate_wite_config(
     Some(out) => out + "/wite.config.jsonc"
     None => "wite.config.jsonc"
   }
-  self.output.push({ path, content: sb.to_string(), is_stub: true })
+  self.output.push({ path, content: sb.to_string(), is_stub: true, })
 }
 
 ///|
@@ -459,7 +442,7 @@ fn Generator::generate_impl(
     sb.write_string("}\n\n")
   }
   let path = self.impl_path("impl.mbt")
-  self.output.push({ path, content: sb.to_string(), is_stub: true })
+  self.output.push({ path, content: sb.to_string(), is_stub: true, })
 }
 
 ///|
@@ -491,7 +474,7 @@ fn Generator::generate_world_impl(
     sb.write_string("}\n\n")
   }
   let path = self.impl_path("impl.mbt")
-  self.output.push({ path, content: sb.to_string(), is_stub: true })
+  self.output.push({ path, content: sb.to_string(), is_stub: true, })
 }
 
 ///|
@@ -535,29 +518,21 @@ fn Generator::generate_impl_pkg(self : Generator) -> Unit {
       sb.write_string("}\n")
     }
     Dsl => {
-      sb.write_string("import(\n")
+      sb.write_string("import {\n")
       sb.write_string("  \"")
       sb.write_string(cabi_path)
-      sb.write_string("\" as cabi,\n")
-      sb.write_string(")\n\n")
+      sb.write_string("\" @cabi,\n")
+      sb.write_string("}\n\n")
+      sb.write_string("pkgtype(kind: \"foreign_library\")\n\n")
       sb.write_string("options(\n")
-      sb.write_string("  is_main: true,\n")
       sb.write_string("  link: {\n")
-      sb.write_string("    wasm: {\n")
-      sb.write_string("      exports: [\n")
-      sb.write_string("        \"cabi_realloc:cabi_realloc\",\n")
-      write_exports_info_dsl(sb, self.exports_info, "        ")
-      sb.write_string("      ],\n")
-      sb.write_string("      export_memory_name: \"memory\",\n")
-      sb.write_string("    },\n")
-      sb.write_string("    wasm_gc: {\n")
-      sb.write_string("      exports: [\n")
-      sb.write_string("        \"cabi_realloc:cabi_realloc\",\n")
-      write_exports_info_dsl(sb, self.exports_info, "        ")
-      sb.write_string("      ],\n")
-      sb.write_string("      export_memory_name: \"memory\",\n")
+      sb.write_string(
+        "    \"wasm\": { \"export-memory-name\": \"memory\", \"heap-start-address\": 16 },\n",
+      )
+      sb.write_string("    \"wasm-gc\": {\n")
+      sb.write_string("      \"export-memory-name\": \"memory\",\n")
       if self.opts.use_js_string_builtins {
-        sb.write_string("      use_js_builtin_string: true,\n")
+        sb.write_string("      \"use-js-builtin-string\": true,\n")
       }
       sb.write_string("    },\n")
       sb.write_string("  },\n")
@@ -570,49 +545,20 @@ fn Generator::generate_impl_pkg(self : Generator) -> Unit {
   }
   let path = self.impl_path(filename)
   // is_stub: true so user's custom imports are preserved
-  self.output.push({ path, content: sb.to_string(), is_stub: true })
+  self.output.push({ path, content: sb.to_string(), is_stub: true, })
 }
 
 ///|
-/// Load existing moon.mod.json or generate new one
-/// Sets self.moon_mod_name from the file
+/// Use an existing module manifest or generate one for the WIT world.
 fn Generator::load_or_generate_moon_mod(
   self : Generator,
   world : @resolve.World,
 ) -> Unit {
-  let path = match self.opts.out_dir {
-    Some(out) => out + "/moon.mod.json"
-    None => "moon.mod.json"
-  }
-
-  // Use moon_mod_content from opts if provided, otherwise empty
-  let content = match self.opts.moon_mod_content {
-    Some(c) => c
-    None => ""
-  }
-  let existing_name : String = if content.length() == 0 {
-    ""
-  } else {
-    // Parse JSON to extract name
-    try {
-      let json = @json.parse(content)
-      match json {
-        Object(obj) =>
-          match obj.get("name") {
-            Some(String(name)) => name
-            _ => ""
-          }
-        _ => ""
-      }
-    } catch {
-      _ => ""
-    }
-  }
-  if existing_name.length() > 0 {
+  let existing = self.opts.moon_mod_content.bind(@moonmod.parse)
+  if existing is Some((existing_name, _)) && !existing_name.is_empty() {
     // Use existing name
     self.moon_mod_name.val = existing_name
   } else {
-    // Generate new moon.mod.json
     let name = match self.opts.project_name {
       Some(proj) => proj
       None =>
@@ -626,17 +572,32 @@ fn Generator::load_or_generate_moon_mod(
         }
     }
     self.moon_mod_name.val = name
-    let sb = StringBuilder::new()
-    sb.write_string("{\n")
-    sb.write_string("  \"name\": \"")
-    sb.write_string(name)
-    sb.write_string("\",\n")
-    sb.write_string("  \"version\": \"")
-    sb.write_string(self.opts.wkg_version)
-    sb.write_string("\"\n")
-    sb.write_string("}\n")
-
-    // is_stub: true so existing project config is preserved
-    self.output.push({ path, content: sb.to_string(), is_stub: true })
+    let (filename, content) = match self.opts.pkg_format {
+      Json =>
+        (
+          "moon.mod.json",
+          Json::object({
+            "name": Json::string(name),
+            "version": Json::string(self.opts.wkg_version),
+          }).stringify(indent=2) +
+          "\n",
+        )
+      Dsl =>
+        (
+          "moon.mod",
+          "name = " +
+          Json::string(name).stringify() +
+          "\n\n" +
+          "version = " +
+          Json::string(self.opts.wkg_version).stringify() +
+          "\n\n" +
+          "preferred_target = \"wasm\"\n",
+        )
+    }
+    let path = match self.opts.out_dir {
+      Some(out) => out + "/" + filename
+      None => filename
+    }
+    self.output.push({ path, content, is_stub: true, })
   }
 }

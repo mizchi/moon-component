@@ -3,11 +3,6 @@
 pub(all) struct Calculator {}
 
 ///|
-pub impl @calc.Exports for Calculator with add(self, a, b) {
+pub fn Calculator::add(_self : Calculator, a : UInt, b : UInt) -> UInt {
   a + b
-}
-
-///|
-fn init {
-  @calc.register(Calculator::{})
 }

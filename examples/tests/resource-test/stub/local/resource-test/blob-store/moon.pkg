@@ -1,0 +1,3 @@
+import {
+  "resource-test/gen/interface/local/resource-test/blob-store" @exports,
+}

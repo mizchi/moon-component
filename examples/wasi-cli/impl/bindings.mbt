@@ -2,6 +2,7 @@
 // DO NOT EDIT - this file is regenerated
 
 ///| Re-export cabi_realloc for wasm linking
+#export_name("cabi_realloc")
 pub fn cabi_realloc(
   old_ptr : Int,
   old_size : Int,
@@ -11,23 +12,11 @@ pub fn cabi_realloc(
   @cabi.cabi_realloc(old_ptr, old_size, align, new_size)
 }
 
+#export_name("wasi:cli/run@0.2.9#run")
 pub fn wasmExportRun() -> Int {
   let result = run()
-  let retptr = @cabi.cabi_realloc(0, 0, 1, 1)
   match result {
-    Ok(val) => {
-      @cabi.cabi_write_u8(retptr, (0).to_byte()) // discriminant: Ok
-      // TODO: lower nested type val
-    }
-    Err(e) => {
-      @cabi.cabi_write_u8(retptr, (1).to_byte()) // discriminant: Err
-      // TODO: lower nested type e
-    }
+    Ok(_) => 0
+    Err(_) => 1
   }
-  retptr
-}
-
-///|
-fn main {
-  ()
 }

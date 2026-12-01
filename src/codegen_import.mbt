@@ -1,7 +1,7 @@
 /// Import generation for WIT interfaces
 
 ///|
-fn Generator::generate_interface_import(self : Generator, id : Int) -> Unit {
+fn Generator::generate_interface_import(self : Generator, id : Int32) -> Unit {
   let iface = self.resolve.interfaces[id]
   let pkg = iface.pkg.map(fn(pid) { self.resolve.packages[pid] })
   let unnamed = "unnamed"
@@ -76,7 +76,7 @@ fn Generator::generate_interface_import(self : Generator, id : Int) -> Unit {
     imports.push((func_name, import_module, func.name))
   }
   let path = self.interface_path(id, "import.mbt")
-  self.output.push({ path, content: sb.to_string(), is_stub: false })
+  self.output.push({ path, content: sb.to_string(), is_stub: false, })
 
   // Generate moon.pkg for import
   self.generate_import_pkg(id, imports)
@@ -169,7 +169,7 @@ fn Generator::generate_world_function_imports(
     imports.push((func_name, import_module, func.name))
   }
   let path = self.world_path(world, "import.mbt")
-  self.output.push({ path, content: sb.to_string(), is_stub: false })
+  self.output.push({ path, content: sb.to_string(), is_stub: false, })
   self.generate_world_import_pkg(world, imports)
 }
 
@@ -181,7 +181,7 @@ fn Generator::is_primitive_function(
   // Check all params
   for param in func.params {
     let (_, ty) = param
-    if !(self.is_primitive_type(ty)) {
+    if !self.is_primitive_type(ty) {
       return false
     }
   }
@@ -258,7 +258,7 @@ fn Generator::import_needs_retptr_type(
   ty : @resolve.Type,
 ) -> Bool {
   match ty {
-    String_ => !(self.opts.use_js_string_builtins)
+    String_ => !self.opts.use_js_string_builtins
     Id(id) => {
       let typedef = self.resolve.types[id]
       match typedef.kind {
@@ -633,7 +633,7 @@ fn Generator::generate_import_wrapper_body(
 }
 
 ///|
-fn Generator::import_retptr_size(self : Generator, ty : @resolve.Type) -> Int {
+fn Generator::import_retptr_size(self : Generator, ty : @resolve.Type) -> Int32 {
   match ty {
     String_ => 8
     Id(id) => {
@@ -920,7 +920,7 @@ fn Generator::generate_import_retptr_result(
 ///|
 fn Generator::generate_import_pkg(
   self : Generator,
-  id : Int,
+  id : Int32,
   _imports : Array[(String, String, String)],
 ) -> Unit {
   let sb = StringBuilder::new()
@@ -937,16 +937,16 @@ fn Generator::generate_import_pkg(
       "moon.pkg.json"
     }
     Dsl => {
-      sb.write_string("import(\n")
+      sb.write_string("import {\n")
       sb.write_string("  \"")
       sb.write_string(cabi_path)
-      sb.write_string("\" as cabi,\n")
-      sb.write_string(")\n")
+      sb.write_string("\" @cabi,\n")
+      sb.write_string("}\n")
       "moon.pkg"
     }
   }
   let path = self.interface_path(id, filename)
-  self.output.push({ path, content: sb.to_string(), is_stub: false })
+  self.output.push({ path, content: sb.to_string(), is_stub: false, })
 }
 
 ///|
@@ -969,23 +969,24 @@ fn Generator::generate_world_import_pkg(
       "moon.pkg.json"
     }
     Dsl => {
-      sb.write_string("import(\n")
+      sb.write_string("import {\n")
       sb.write_string("  \"")
       sb.write_string(cabi_path)
-      sb.write_string("\" as cabi,\n")
-      sb.write_string(")\n")
+      sb.write_string("\" @cabi,\n")
+      sb.write_string("}\n")
       "moon.pkg"
     }
   }
   let path = self.world_path(world, filename)
-  self.output.push({ path, content: sb.to_string(), is_stub: false })
+  self.output.push({ path, content: sb.to_string(), is_stub: false, })
 }
 
 ///|
+#derive(Show)
 pub(all) struct RetptrImportInfo {
   import_module : String
   func_name : String
-} derive(Show)
+}
 
 ///|
 /// Detect all imported functions that use retptr (return pointer) ABI.
@@ -1008,7 +1009,7 @@ pub fn Generator::detect_retptr_imports(
         }
         for _, func in iface.functions {
           if self.import_needs_retptr(func) {
-            result.push({ import_module, func_name: func.name })
+            result.push({ import_module, func_name: func.name, })
           }
         }
       }
@@ -1021,7 +1022,7 @@ pub fn Generator::detect_retptr_imports(
             }
             None => world.name
           }
-          result.push({ import_module, func_name: func.name })
+          result.push({ import_module, func_name: func.name, })
         }
       _ => ()
     }

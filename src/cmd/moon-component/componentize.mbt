@@ -48,7 +48,7 @@ async fn cmd_componentize(args : Array[String]) -> Unit {
     @sys.exit(1)
   }
 
-  // Auto-detect package info from moon.mod.json if --package not specified
+  // Auto-detect package info from the MoonBit module manifest if --package not specified
   let detected_package = match package_name {
     Some(p) => Some(p)
     None => detect_moon_mod_package(input, wit)
@@ -59,7 +59,9 @@ async fn cmd_componentize(args : Array[String]) -> Unit {
   // to set the registry package name at publish time.
   let effective_wit = wit
   if detected_package is Some(pkg) {
-    println("Publish hint: wkg publish --package " + shell_quote(pkg) + " " + output)
+    println(
+      "Publish hint: wkg publish --package " + shell_quote(pkg) + " " + output,
+    )
   }
 
   // Resolve WIT
@@ -255,7 +257,7 @@ fn componentize_usage() -> Unit {
     "Usage: moon-component componentize <core.wasm> --wit <wit-dir> [--world <name>] [--package <ns:name@version>] -o <output.wasm>",
   )
   println(
-    "  --package: Override WIT package name (auto-detected from moon.mod.json if omitted)",
+    "  --package: Override WIT package name (auto-detected from the MoonBit module if omitted)",
   )
 }
 
@@ -274,15 +276,15 @@ fn shell_quote(s : String) -> String {
 }
 
 ///|
-async fn run_shell_cmd(cmd : String) -> Int {
+async fn run_shell_cmd(cmd : String) -> Int32 {
   @process.run("sh", ["-c", cmd])
 }
 
 ///|
 /// Parse WAT type definitions: (type (;N;) (func (param ...) (result i32)))
 /// Returns Map[type_index -> param_string]
-fn parse_wat_types(wat : String) -> Map[Int, String] {
-  let types : Map[Int, String] = {}
+fn parse_wat_types(wat : String) -> Map[Int32, String] {
+  let types : Map[Int32, String] = {}
   let lines = split_lines(wat)
   for line in lines {
     let trimmed = trim_string(line)
@@ -368,7 +370,7 @@ fn patch_wat(
   }
 
   // First pass: find import lines, extract func indices to patch
-  let func_indices_to_patch : Map[Int, Bool] = {}
+  let func_indices_to_patch : Map[Int32, Bool] = {}
   let patched_lines : Array[String] = []
   for line in lines {
     let trimmed = trim_string(line)
@@ -438,7 +440,7 @@ fn patch_wat(
 /// Parse an import line like:
 ///   (import "module" "name" (func (;N;) (type M)))
 /// Returns (module, name, func_index, type_index) or None
-fn parse_import_line(line : String) -> (String, String, Int, Int)? {
+fn parse_import_line(line : String) -> (String, String, Int32, Int32)? {
   // Find first and second quoted strings
   let first_quote = find_quoted_string(line, 0)
   guard first_quote is Some((module_name, after1)) else { return None }
@@ -468,7 +470,7 @@ fn parse_import_line(line : String) -> (String, String, Int, Int)? {
 ///|
 /// Find a double-quoted string starting at or after position `from`.
 /// Returns (extracted_string, position_after_closing_quote)
-fn find_quoted_string(s : String, from : Int) -> (String, Int)? {
+fn find_quoted_string(s : String, from : Int32) -> (String, Int32)? {
   let chars = s.to_array()
   let mut i = from
   // Find opening quote
@@ -547,7 +549,7 @@ fn substring_after(s : String, prefix : String) -> String? {
 }
 
 ///|
-fn string_index_of(s : String, needle : String) -> Int? {
+fn string_index_of(s : String, needle : String) -> Int32? {
   let s_chars = s.to_array()
   let n_chars = needle.to_array()
   if n_chars.length() == 0 {
@@ -572,7 +574,7 @@ fn string_index_of(s : String, needle : String) -> Int? {
 }
 
 ///|
-fn string_substring(s : String, start : Int, end : Int) -> String {
+fn string_substring(s : String, start : Int32, end : Int32) -> String {
   let chars = s.to_array()
   let sb = StringBuilder::new()
   let actual_end = if end > chars.length() { chars.length() } else { end }
@@ -583,79 +585,38 @@ fn string_substring(s : String, start : Int, end : Int) -> String {
 }
 
 ///|
-/// Auto-detect package name from moon.mod.json.
-/// Searches upward from the input wasm path and the wit directory.
-/// moon.mod.json "name" field is like "mizchi/bit", version is like "0.33.3"
-/// Returns "mizchi:bit@0.33.3" format for WIT package declaration.
-async fn detect_moon_mod_package(input_path : String, wit_path : String) -> String? {
-  // Try to find moon.mod.json by walking up from the input/wit paths and CWD
+/// Translate the nearest MoonBit module's name and version to WIT syntax.
+async fn detect_moon_mod_package(
+  input_path : String,
+  wit_path : String,
+) -> String? {
   let cwd = @sys.get_env_var("PWD").unwrap_or(".")
-  let candidates = [wit_path, input_path, cwd]
-  for candidate in candidates {
-    let dir = parent_dir_of(candidate)
-    let mut search_dir = dir
+  for directory in [wit_path, parent_dir_of(input_path), cwd] {
+    let mut search_dir = directory
     for _ in 0..<10 {
-      // max depth
-      let mod_path = search_dir + "/moon.mod.json"
-      let file_data = @fs.read_file(mod_path) catch { _ => break }
-      let text = file_data.text() catch { _ => break }
-      let parsed = parse_moon_mod_json(text)
-      match parsed {
-        Some((name, version)) => {
-          // Convert "mizchi/bit" + "0.33.3" -> "mizchi:bit@0.33.3"
+      for filename in ["moon.mod", "moon.mod.json"] {
+        let mod_path = search_dir + "/" + filename
+        let file_data = @fs.read_file(mod_path) catch { _ => continue }
+        let content = file_data.text() catch { _ => continue }
+        if @moonmod.parse(content) is Some((name, version)) {
+          guard name.contains("/") && version is Some(version) else {
+            return None
+          }
           let wit_pkg = name.replace(old="/", new=":") + "@" + version
           println(
             "Auto-detected package: " + wit_pkg + " (from " + mod_path + ")",
           )
           return Some(wit_pkg)
         }
-        None => ()
       }
       let parent = parent_dir_of(search_dir)
-      if parent == search_dir || parent.length() == 0 {
+      if parent == search_dir || parent.is_empty() {
         break
       }
       search_dir = parent
     }
   }
   None
-}
-
-///|
-/// Parse moon.mod.json to extract name and version.
-fn parse_moon_mod_json(content : String) -> (String, String)? {
-  let mut name : String? = None
-  let mut version : String? = None
-  for line_view in content.split("\n") {
-    let line = trim_string(line_view.to_string())
-    if line.has_prefix("\"name\"") {
-      let val = extract_json_string_value(line)
-      match val {
-        Some(v) => name = Some(v)
-        None => ()
-      }
-    } else if line.has_prefix("\"version\"") {
-      let val = extract_json_string_value(line)
-      match val {
-        Some(v) => version = Some(v)
-        None => ()
-      }
-    }
-  }
-  match (name, version) {
-    (Some(n), Some(v)) => Some((n, v))
-    _ => None
-  }
-}
-
-///|
-/// Extract string value from a JSON line like: "key": "value",
-fn extract_json_string_value(line : String) -> String? {
-  // Find the second quoted string (the value)
-  let colon = string_index_of(line, ":")
-  guard colon is Some(ci) else { return None }
-  let after_colon = string_substring(line, ci + 1, line.length())
-  find_quoted_string(after_colon, 0).map(fn(pair) { pair.0 })
 }
 
 ///|
@@ -676,8 +637,9 @@ fn parent_dir_of(path : String) -> String {
 ///|
 /// Rewrite the WIT package declaration in a temporary directory.
 /// Returns the temp directory path if rewriting was done, None if not needed.
+
 ///|
-fn parse_int(s : String) -> Int? {
+fn parse_int(s : String) -> Int32? {
   let trimmed = trim_string(s)
   if trimmed.length() == 0 {
     return None

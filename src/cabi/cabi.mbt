@@ -6,16 +6,16 @@ let cabi_memory : Array[Byte] = Array::make(65536, b'\x00')
 
 ///|
 /// Current allocation offset
-let cabi_offset : Ref[Int] = { val: 0 }
+let cabi_offset : Ref[Int32] = { val: 0, }
 
 ///|
 /// Canonical ABI realloc function
 pub fn cabi_realloc(
-  old_ptr : Int,
-  old_size : Int,
-  align : Int,
-  new_size : Int,
-) -> Int {
+  old_ptr : Int32,
+  old_size : Int32,
+  align : Int32,
+  new_size : Int32,
+) -> Int32 {
   // Align offset
   let aligned = (cabi_offset.val + align - 1) & -align
   // Grow buffer if needed
@@ -44,7 +44,7 @@ pub fn cabi_reset() -> Unit {
 
 ///|
 /// Lift a string from linear memory
-pub fn cabi_lift_string(ptr : Int, len : Int) -> String {
+pub fn cabi_lift_string(ptr : Int32, len : Int32) -> String {
   let bytes : Array[Byte] = []
   for i in 0..<len {
     bytes.push(cabi_memory[ptr + i])
@@ -54,7 +54,7 @@ pub fn cabi_lift_string(ptr : Int, len : Int) -> String {
 
 ///|
 /// Lower a string to linear memory
-pub fn cabi_lower_string(s : String) -> (Int, Int) {
+pub fn cabi_lower_string(s : String) -> (Int32, Int32) {
   let bytes = @utf8.encode(s)
   let len = bytes.length()
   let ptr = cabi_realloc(0, 0, 1, len)
@@ -66,7 +66,7 @@ pub fn cabi_lower_string(s : String) -> (Int, Int) {
 
 ///|
 /// Read i32 from linear memory
-pub fn cabi_read_i32(ptr : Int) -> Int {
+pub fn cabi_read_i32(ptr : Int32) -> Int32 {
   let b0 = cabi_memory[ptr].to_int()
   let b1 = cabi_memory[ptr + 1].to_int()
   let b2 = cabi_memory[ptr + 2].to_int()
@@ -76,7 +76,7 @@ pub fn cabi_read_i32(ptr : Int) -> Int {
 
 ///|
 /// Write i32 to linear memory
-pub fn cabi_write_i32(ptr : Int, val : Int) -> Unit {
+pub fn cabi_write_i32(ptr : Int32, val : Int32) -> Unit {
   cabi_memory[ptr] = (val & 0xff).to_byte()
   cabi_memory[ptr + 1] = ((val >> 8) & 0xff).to_byte()
   cabi_memory[ptr + 2] = ((val >> 16) & 0xff).to_byte()
@@ -91,7 +91,7 @@ pub fn cabi_get_memory() -> Array[Byte] {
 
 ///|
 /// Read i64 from linear memory
-pub fn cabi_read_i64(ptr : Int) -> Int64 {
+pub fn cabi_read_i64(ptr : Int32) -> Int64 {
   let lo = cabi_read_i32(ptr).to_int64()
   let hi = cabi_read_i32(ptr + 4).to_int64()
   lo | (hi << 32)
@@ -99,37 +99,37 @@ pub fn cabi_read_i64(ptr : Int) -> Int64 {
 
 ///|
 /// Write i64 to linear memory
-pub fn cabi_write_i64(ptr : Int, val : Int64) -> Unit {
+pub fn cabi_write_i64(ptr : Int32, val : Int64) -> Unit {
   cabi_write_i32(ptr, val.to_int())
   cabi_write_i32(ptr + 4, (val >> 32).to_int())
 }
 
 ///|
 /// Read f32 from linear memory
-pub fn cabi_read_f32(ptr : Int) -> Float {
+pub fn cabi_read_f32(ptr : Int32) -> Float {
   Float::reinterpret_from_int(cabi_read_i32(ptr))
 }
 
 ///|
 /// Write f32 to linear memory
-pub fn cabi_write_f32(ptr : Int, val : Float) -> Unit {
+pub fn cabi_write_f32(ptr : Int32, val : Float) -> Unit {
   cabi_write_i32(ptr, val.reinterpret_as_int())
 }
 
 ///|
 /// Read f64 from linear memory
-pub fn cabi_read_f64(ptr : Int) -> Double {
+pub fn cabi_read_f64(ptr : Int32) -> Double {
   cabi_read_i64(ptr).reinterpret_as_double()
 }
 
 ///|
 /// Write f64 to linear memory
-pub fn cabi_write_f64(ptr : Int, val : Double) -> Unit {
+pub fn cabi_write_f64(ptr : Int32, val : Double) -> Unit {
   cabi_write_i64(ptr, val.reinterpret_as_int64())
 }
 
 ///|
 /// Get current offset
-pub fn cabi_get_offset() -> Int {
+pub fn cabi_get_offset() -> Int32 {
   cabi_offset.val
 }

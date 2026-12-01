@@ -321,9 +321,9 @@ test "cabi_byte_access" {
   mem[0] = b'\x41' // 'A'
   mem[1] = b'\x42' // 'B'
   mem[2] = b'\x43' // 'C'
-  inspect(mem[0], content="b'\\x41'")
-  inspect(mem[1], content="b'\\x42'")
-  inspect(mem[2], content="b'\\x43'")
+  assert_true(mem[0] == b'\x41')
+  assert_true(mem[1] == b'\x42')
+  assert_true(mem[2] == b'\x43')
 
   // Read as UTF-8 string
   let s = cabi_lift_string(0, 3)

@@ -1,5 +1,0 @@
-{
-  "import": [
-    { "path": "import-test/gen/cabi", "alias": "cabi" }
-  ]
-}

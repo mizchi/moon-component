@@ -1,8 +1,8 @@
 // LEB128 decoding
 
 ///|
-pub fn Parser::read_u32_leb128(self : Parser) -> UInt raise ParseError {
-  fn read_loop(shift : Int, result : UInt) -> UInt raise ParseError {
+pub fn Parser::read_u32_leb128(self : Parser) -> UInt32 raise ParseError {
+  fn read_loop(shift : Int32, result : UInt32) -> UInt32 raise ParseError {
     let byte = self.read_byte()
     if shift >= 28 && (byte & 0x80) != 0 {
       raise ParseError::InvalidFormat(
@@ -28,7 +28,7 @@ pub fn Parser::read_u32_leb128(self : Parser) -> UInt raise ParseError {
 
 ///|
 pub fn Parser::read_u64_leb128(self : Parser) -> UInt64 raise ParseError {
-  fn read_loop(shift : Int, result : UInt64) -> UInt64 raise ParseError {
+  fn read_loop(shift : Int32, result : UInt64) -> UInt64 raise ParseError {
     let byte = self.read_byte()
     if shift >= 63 && (byte & 0x80) != 0 {
       raise ParseError::InvalidFormat(
@@ -53,7 +53,7 @@ pub fn Parser::read_u64_leb128(self : Parser) -> UInt64 raise ParseError {
 }
 
 ///|
-pub fn Parser::read_i32_leb128(self : Parser) -> Int raise ParseError {
+pub fn Parser::read_i32_leb128(self : Parser) -> Int32 raise ParseError {
   let mut result = 0
   let mut shift = 0
   let mut byte = 0

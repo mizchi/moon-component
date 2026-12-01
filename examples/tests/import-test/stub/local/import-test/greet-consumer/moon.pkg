@@ -1,0 +1,4 @@
+import {
+  "import-test/gen/interface/local/import-test/greet-consumer" @exports,
+  "import-test/gen/interface/local/import-test/greet-provider" @greet_provider,
+}

@@ -1,0 +1,3 @@
+import {
+  "hello/gen/interface/local/hello/greet" @exports,
+}
